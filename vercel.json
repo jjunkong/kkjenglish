@@ -5,6 +5,10 @@
       "destination": "/grading.html"
     },
     {
+      "source": "/arena",
+      "destination": "/arena.html"
+    },
+    {
       "source": "/parent",
       "destination": "/index.html"
     },
