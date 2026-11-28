@@ -394,17 +394,27 @@ function vidWeek(t){
   return m?Number(m[1]):0;
 }
 // 오늘 올라온 영상 / 주차
+// 오늘의 영상 — 제목의 날짜와 상관없이, 원장이 마지막으로 배정한 영상입니다.
 function todayVideos(stu){
   const ids=stu.videos||[];
-  return (MEM.videos||[]).filter(v=>ids.includes(v.id)&&vidDate(v.title)===TODAY);
+  const mine=(MEM.videos||[]).filter(v=>ids.includes(v.id));
+  if(!mine.length)return [];
+  const now=stu.vidNow;
+  const pick=now?mine.find(v=>String(v.id)===String(now)):null;
+  if(pick)return [pick];
+  // 지정값이 없으면 배정 목록의 맨 마지막 영상
+  const last=ids[ids.length-1];
+  const fb=mine.find(v=>String(v.id)===String(last));
+  return fb?[fb]:[mine[mine.length-1]];
 }
 function curWeek(stu){
+  const t=todayVideos(stu)[0];
+  if(t&&vidWeek(t.title))return vidWeek(t.title);
+  // 오늘 영상에 주차가 없으면 배정된 영상 중 가장 높은 주차
   const ids=stu.videos||[];
-  const mine=(MEM.videos||[]).filter(v=>ids.includes(v.id));
-  // 오늘 영상 → 가장 최근 지난 영상 순으로 주차를 찾습니다.
-  const dated=mine.map(v=>({d:vidDate(v.title),w:vidWeek(v.title)}))
-                  .filter(x=>x.d&&x.w&&x.d<=TODAY).sort((a,b)=>a.d.localeCompare(b.d));
-  return dated.length?dated[dated.length-1].w:0;
+  let mx=0;
+  (MEM.videos||[]).forEach(v=>{if(ids.includes(v.id))mx=Math.max(mx,vidWeek(v.title));});
+  return mx;
 }
 
 // 학생의 단계 — 원장이 지정한 값이 있으면 그걸 씁니다.
