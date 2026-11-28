@@ -88,8 +88,6 @@ const fd=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);const dt=new D
 
 const FB='https://kkjenglish-a831d-default-rtdb.firebaseio.com';
 const fbGet=async path=>{try{const r=await fetch(`${FB}/${path}.json`);if(!r.ok)return null;return await r.json();}catch{return null;}};
-const fbPut=async(path,data)=>{try{await fetch(`${FB}/${path}.json`,{method:'PUT',body:JSON.stringify(data)});}catch(e){}};
-const fbPost=async(path,data)=>{try{await fetch(`${FB}/${path}.json`,{method:'POST',body:JSON.stringify(data)});}catch(e){}};
 
 const MEM={cprog:{},stu:[],lessons:{},videos:[],classes:[]};
 const mks=(tag,css,html='')=>{const e=document.createElement(tag);if(css)e.style.cssText=css;e.innerHTML=html;return e;};
@@ -155,8 +153,6 @@ document.addEventListener('visibilitychange',()=>{
 // ── 안드로이드 뒤로가기 ─────────────────────
 function pushGuard(){history.pushState({boda:1},'');}
 function bodaBack(){
-  // 0) 문장뽀개기 아레나 → 닫기
-  if(Q._arena){closeArena();return true;}
   // 1) 영상 재생 중 → 영상 목록으로
   if(Q._playVideo){Q._playVideo=null;render();return true;}
   // 2) 평가 탭 → 홈(영상 탭)으로
@@ -171,47 +167,6 @@ window.addEventListener('popstate',()=>{
   else history.back();
 });
 pushGuard();
-
-// ── 문장뽀개기 ARENA ────────────────────────
-function openArena(stu){
-  if(Q._arena)return;
-  requestWake();
-  const ov=mks('div','position:fixed;inset:0;z-index:9000;background:#E8EEF9;');
-  const fr=document.createElement('iframe');
-  fr.src='/arena.html?stu='+encodeURIComponent(stu.name);
-  fr.style.cssText='width:100%;height:100%;border:none;display:block;';
-  fr.allow='fullscreen';
-  ov.appendChild(fr);
-  const x=mks('button','position:fixed;top:10px;right:10px;z-index:9001;background:rgba(11,26,56,0.55);border:none;color:#fff;border-radius:20px;padding:7px 14px;cursor:pointer;font-size:12px;font-weight:700;','✕ 나가기');
-  x.style.fontFamily=CF;
-  x.onclick=()=>closeArena();
-  ov.appendChild(x);
-  document.body.appendChild(ov);
-  Q._arena=ov;
-}
-function closeArena(){
-  if(!Q._arena)return;
-  try{Q._arena.remove();}catch(e){}
-  Q._arena=null;
-  if(!Q._playVideo)releaseWake();
-}
-// 아레나 결과 수신 → Firebase 기록
-window.addEventListener('message',async e=>{
-  if(e.origin!==location.origin)return;
-  const d=e.data;
-  if(!d||d.type!=='PPG_ARENA_RESULT'||!d.data)return;
-  const rec=d.data, stu=Q.stu;
-  if(!stu)return;
-  fbPost(`arena/${stu.id}/log`,rec);
-  fbPut(`arena/${stu.id}/name`,stu.name);
-  const cur=await fbGet(`arena/${stu.id}/best/${rec.unit}`);
-  if(!cur||Number(rec.score||0)>Number(cur.score||0)||Number(rec.stars||0)>Number(cur.stars||0)){
-    fbPut(`arena/${stu.id}/best/${rec.unit}`,{
-      unitName:rec.unitName||'',score:rec.score||0,
-      accuracy:rec.accuracy||0,stars:Math.max(Number(rec.stars||0),Number((cur&&cur.stars)||0)),ts:rec.ts||Date.now()
-    });
-  }
-});
 
 // ── 로그인 ─────────────────────────────────
 function loginScreen(){
@@ -394,17 +349,27 @@ function vidWeek(t){
   return m?Number(m[1]):0;
 }
 // 오늘 올라온 영상 / 주차
+// 오늘의 영상 — 제목의 날짜와 상관없이, 원장이 마지막으로 배정한 영상입니다.
 function todayVideos(stu){
   const ids=stu.videos||[];
-  return (MEM.videos||[]).filter(v=>ids.includes(v.id)&&vidDate(v.title)===TODAY);
+  const mine=(MEM.videos||[]).filter(v=>ids.includes(v.id));
+  if(!mine.length)return [];
+  const now=stu.vidNow;
+  const pick=now?mine.find(v=>String(v.id)===String(now)):null;
+  if(pick)return [pick];
+  // 지정값이 없으면 배정 목록의 맨 마지막 영상
+  const last=ids[ids.length-1];
+  const fb=mine.find(v=>String(v.id)===String(last));
+  return fb?[fb]:[mine[mine.length-1]];
 }
 function curWeek(stu){
+  const t=todayVideos(stu)[0];
+  if(t&&vidWeek(t.title))return vidWeek(t.title);
+  // 오늘 영상에 주차가 없으면 배정된 영상 중 가장 높은 주차
   const ids=stu.videos||[];
-  const mine=(MEM.videos||[]).filter(v=>ids.includes(v.id));
-  // 오늘 영상 → 가장 최근 지난 영상 순으로 주차를 찾습니다.
-  const dated=mine.map(v=>({d:vidDate(v.title),w:vidWeek(v.title)}))
-                  .filter(x=>x.d&&x.w&&x.d<=TODAY).sort((a,b)=>a.d.localeCompare(b.d));
-  return dated.length?dated[dated.length-1].w:0;
+  let mx=0;
+  (MEM.videos||[]).forEach(v=>{if(ids.includes(v.id))mx=Math.max(mx,vidWeek(v.title));});
+  return mx;
 }
 
 // 학생의 단계 — 원장이 지정한 값이 있으면 그걸 씁니다.
@@ -509,18 +474,6 @@ function renderMap(bg,stu){
   }
   bg.appendChild(tv);
 
-  // ── 문장뽀개기 ARENA ─────────────────────
-  const ar=mks('button','');
-  ar.style.cssText=`display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;border-radius:18px;background:linear-gradient(135deg,#3D7BFF,#1638B8);border:none;cursor:pointer;margin-bottom:14px;box-shadow:0 8px 24px rgba(46,99,232,0.35);font-family:${CF};`;
-  ar.appendChild(mks('div','font-size:26px;flex:none;','⚔️'));
-  const ac=mks('div','flex:1;min-width:0;');
-  ac.appendChild(mks('div',`font-size:15px;font-weight:800;color:#fff;font-family:${CF};`,'문장뽀개기 ARENA'));
-  ac.appendChild(mks('div',`font-size:11px;font-weight:700;color:rgba(255,255,255,0.75);margin-top:2px;font-family:${CF};`,'동사부터 해석까지 · 구문 트레이닝'));
-  ar.appendChild(ac);
-  ar.appendChild(mks('div',`flex:none;font-size:12.5px;font-weight:800;color:#1638B8;background:#fff;padding:8px 15px;border-radius:20px;font-family:${CF};`,'PLAY ▶'));
-  ar.onclick=()=>openArena(stu);
-  bg.appendChild(ar);
-
   if(!key){
     const e=mks('div','background:rgba(255,255,255,0.75);border-radius:16px;padding:30px 20px;text-align:center;');
     e.appendChild(mks('div','font-size:36px;margin-bottom:9px;','🗺️'));
@@ -607,7 +560,7 @@ function renderMap(bg,stu){
   card.appendChild(mks('div',`text-align:center;font-size:11.5px;font-weight:700;color:#8A97B4;padding-bottom:6px;font-family:${CF};`,
     `다 하면 → ${st.next}`));
   bg.appendChild(card);
-  bg.appendChild(mks('div',`text-align:center;font-size:10px;color:#A6B2CC;font-weight:600;padding:8px 0 2px;font-family:${CF};`,'v1128'));
+  bg.appendChild(mks('div',`text-align:center;font-size:10px;color:#A6B2CC;font-weight:600;padding:8px 0 2px;font-family:${CF};`,'v1115b'));
 }
 
 // ── 비메오 인앱 플레이어 ─────────────────

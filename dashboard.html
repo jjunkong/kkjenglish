@@ -963,44 +963,66 @@ function paintC(){
 
   // ── 이 날짜 영상 배정 ─────────────────────────
   const c5=el('div','card');
-  const c5t=el('div','card-t',`${md(S.date)} 영상`);
-  c5t.appendChild(el('span','card-sub','학생앱 「오늘의 영상」에 바로 보입니다'));
+  const c5t=el('div','card-t','영상');
+  c5t.appendChild(el('span','card-sub','지정한 영상이 학생앱 「오늘의 영상」이 됩니다'));
   c5.appendChild(c5t);
 
   const mine=new Set(s.videos||[]);
-  const dayVids=(S.videos||[]).filter(v=>vidDate(v.title)===S.date);
+  // 지정값이 없으면 학생앱과 같은 기준(맨 마지막 배정 영상)을 오늘의 영상으로 봅니다.
+  const nowId=(()=>{
+    const ids=s.videos||[];
+    const v=s.vidNow?String(s.vidNow):'';
+    if(v&&ids.some(x=>String(x)===v))return v;
+    return ids.length?String(ids[ids.length-1]):'';
+  })();
+  // 안 배정됨 → 배정 + 오늘의 영상 / 배정됨 → 오늘의 영상으로 / 오늘의 영상 → 배정 해제
   const toggle=async id=>{
-    if(mine.has(id))mine.delete(id); else mine.add(id);
-    s.videos=[...mine];
+    const k=String(id);
+    if(mine.has(id)&&nowId===k){
+      mine.delete(id);
+      s.videos=[...mine];
+      s.vidNow=s.videos.length?String(s.videos[s.videos.length-1]):'';
+    }else{
+      mine.add(id);
+      s.videos=[...mine];
+      s.vidNow=k;
+    }
     await saveStudents();
     paintC();
   };
   const vrow=(v,tag)=>{
     const on=mine.has(v.id);
+    const isNow=on&&nowId===String(v.id);
     const r=el('button','vpick'+(on?' on':''));
     const c=el('div','vp-c');
     const w=vidWeek(v.title);
     if(w||tag)c.appendChild(el('em','',[w?`${w}주차`:'',tag||''].filter(Boolean).join(' · ')));
     c.appendChild(el('b','',v.title||'(제목 없음)'));
     r.appendChild(c);
-    r.appendChild(el('span','vp-s',on?'배정됨 ✓':'배정'));
+    r.appendChild(el('span','vp-s',isNow?'오늘의 영상 ✓':(on?'오늘로 지정':'배정')));
     r.onclick=()=>toggle(v.id);
     return r;
   };
 
-  if(dayVids.length){
-    dayVids.forEach(v=>c5.appendChild(vrow(v)));
+  // 이미 배정된 영상 (오늘의 영상이 맨 위)
+  const got=(s.videos||[]).map(id=>(S.videos||[]).find(v=>String(v.id)===String(id))).filter(Boolean);
+  got.sort((a,b)=>(String(b.id)===nowId?1:0)-(String(a.id)===nowId?1:0));
+  if(got.length){
+    got.forEach(v=>{
+      const d=vidDate(v.title);
+      c5.appendChild(vrow(v,d?d.slice(5).replace('-','/'):''));
+    });
   }else{
-    c5.appendChild(el('div','empty',`${md(S.date)} 날짜가 제목에 들어간 영상이 없습니다. 아래에서 직접 고르세요.`));
+    c5.appendChild(el('div','empty','아직 배정된 영상이 없습니다. 아래에서 고르세요.'));
   }
 
   // 전체 영상 (접기)
-  const others=(S.videos||[]).filter(v=>vidDate(v.title)!==S.date);
+  const others=(S.videos||[]).filter(v=>!mine.has(v.id));
   if(others.length){
     const det=document.createElement('details');
     det.className='vall';
     const sm=document.createElement('summary');
-    sm.textContent=`다른 영상에서 고르기 (${others.length}개 · 배정 ${others.filter(v=>mine.has(v.id)).length})`;
+    sm.textContent=`영상 고르기 (${others.length}개)`;
     det.appendChild(sm);
     others.slice().reverse().forEach(v=>{
       const d=vidDate(v.title);
@@ -1042,11 +1064,13 @@ function paintC(){
     const COL={done:'#2E63E8',miss:'#E23D5A',future:'#D6DEEF',now:'#F0A714'};
     // 현재 단원 — 배정된 영상 중 오늘까지 올라온 것의 주차
     const nowWeek=(()=>{
-      const ids=new Set(s.videos||[]);
-      const d=(S.videos||[]).filter(v=>ids.has(v.id))
-        .map(v=>({d:vidDate(v.title),w:vidWeek(v.title)}))
-        .filter(x=>x.d&&x.w&&x.d<=S.date).sort((a,b)=>a.d.localeCompare(b.d));
-      if(d.length)return d[d.length-1].w;
+      // 오늘의 영상(지정된 영상)의 주차를 먼저 봅니다.
+      const ids=s.videos||[];
+      const nid=s.vidNow?String(s.vidNow):(ids.length?String(ids[ids.length-1]):'');
+      const cur=(S.videos||[]).find(v=>String(v.id)===nid);
+      if(cur&&vidWeek(cur.title))return vidWeek(cur.title);
+      let mw=0;(S.videos||[]).forEach(v=>{if(ids.includes(v.id))mw=Math.max(mw,vidWeek(v.title));});
+      if(mw)return mw;
       let mx=0;Object.keys(W).forEach(k=>{if(W[k])mx=Math.max(mx,Number(k));});
       return mx?Math.min(mx+1,stp.weeks):0;
     })();
