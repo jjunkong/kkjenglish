@@ -106,6 +106,10 @@ h1.title em{font-style:normal;background:linear-gradient(92deg,#16349B 0%,#1E4FD
   border-bottom:1.5px solid var(--line);z-index:5;}
 .btn-back{border:none;background:#EEF2FB;color:var(--sub);font-size:18px;font-weight:900;
   width:40px;height:40px;border-radius:12px;cursor:pointer;}
+.btn-back.sp-home{width:auto;padding:0 18px;height:42px;font-size:14.5px;font-weight:800;letter-spacing:.02em;
+  background:#fff !important;color:#2E63E8 !important;border:1.5px solid #C9D8F5;border-radius:21px;
+  box-shadow:0 3px 10px rgba(46,99,232,.14),inset 0 1px 0 #fff;}
+.btn-back.sp-home:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(46,99,232,.14);}
 .prog-wrap{flex:1;display:flex;flex-direction:column;gap:4px;}
 .prog-label{font-size:12px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;}
 .prog-bar{height:8px;background:#E4E9F5;border-radius:99px;overflow:hidden;}
@@ -848,7 +852,20 @@ let blanks=[],activeBlank=-1,sentChips=[],pendingTgt=null;
 const $=id=>document.getElementById(id);
 let CURSET=null;
 const cur=()=>CURSET.items[qIdx];
-function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $(id).classList.add("on"); }
+let VIEW="home";
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $(id).classList.add("on"); VIEW=id; }
+/* 뒤로가기: 앱을 나가지 않고 단계별로 홈까지 복귀 */
+function ppgBack(){
+  if(VIEW==="game"||VIEW==="result"){ backToMap(); return true; }
+  if(VIEW==="stpage"){ renderHome(); show("home"); return true; }
+  if(VIEW==="stupage"){ if(STU){ renderHome(); show("home"); } return true; }
+  return false;
+}
+try{ history.pushState({ppg:1},""); }catch(e){}
+window.addEventListener("popstate",()=>{
+  if(ppgBack()){ try{ history.pushState({ppg:1},""); }catch(e){} }
+  else{ try{ history.back(); }catch(e){} }
+});
 
 /* ================= HOME ================= */
 /* ===== 학생별 기록 (패드 로컬 저장) ===== */
