@@ -409,7 +409,7 @@ const SETS=[
  items:[
   {tokens:["The","baby","is","sleeping."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[],form:1,
    trans:[{t:"아기"},{b:["는"],k:"S"},{t:" 자"},{b:["고"],h:"~'고' 있다 (진행)"},{t:" 있"},{b:["다"],k:"E",o:["다","었다","을 것이다"],h:"is sleeping → 현재"},{t:"."}]},
-  {tokens:["Accidents","happen","every","day."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,3],t:"adv"}],form:1,
+  {tokens:["Accidents","happen","every","day."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,3],t:"adv"}],form:1,vb:"happen — '일어나다' 1형식 자동사 · 수동태 불가 (was happened ✕)",
    trans:[{t:"사고"},{b:["는"],k:"S"},{t:" 매일 일어"},{b:["난다"],k:"E",o:["난다","났다","날 것이다"],h:"happen → 현재"},{t:"."}]},
   {tokens:["My","father","works","at","a","bank."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,
    trans:[{t:"나의 아버지"},{b:["는"],k:"S"},{t:" 은행"},{b:["에서"],h:"전치사 at → 조사 '에서'"},{t:" 일하"},{b:["신다"],k:"E",o:["신다","셨다","실 것이다"],h:"works → 현재"},{t:"."}]},
@@ -419,10 +419,22 @@ const SETS=[
    trans:[{t:"그"},{b:["는"],k:"S"},{t:" 조부모님"},{b:["과","이랑","하고"],h:"with → ~'과' 함께"},{t:" 함께 "},{b:["산다"],k:"E",o:["산다","살았다","살 것이다"],h:"lives → 현재"},{t:"."}]},
   {tokens:["Prices","vary","from","store","to","store."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,5],t:"adv"}],form:1,
    trans:[{t:"가격"},{b:["은"],k:"S"},{t:" 가게"},{b:["마다"],h:"from A to A → ~'마다'"},{t:" "},{b:["다르다"],k:"E",o:["다르다","달랐다","다를 것이다"],h:"vary → 현재"},{t:"."}]},
-  {tokens:["We","arrived","at","the","airport","early."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"},{r:[5,5],t:"adv"}],form:1,
+  {tokens:["We","arrived","at","the","airport","early."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"},{r:[5,5],t:"adv"}],form:1,vb:"arrive — 전치사 없이 쓰는 1형식 동사 (장소는 at/in 부사구로)",
    trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 공항"},{b:["에"],h:"도착 지점 → ~'에'"},{t:" 일찍 도착"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"arrived → 과거"},{t:"."}]},
-  {tokens:["The","meeting","took","place","in","the","library."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,
-   trans:[{t:"회의"},{b:["는"],k:"S"},{t:" 도서관"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" 열"},{b:["렸다"],k:"E",o:["린다","렸다","릴 것이다"],h:"took place → 과거"},{t:"."}]}
+  {tokens:["The","meeting","took","place","in","the","library."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"take place — '열리다·일어나다' 1형식 (수동태 ✕)",
+   trans:[{t:"회의"},{b:["는"],k:"S"},{t:" 도서관"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" 열"},{b:["렸다"],k:"E",o:["린다","렸다","릴 것이다"],h:"took place → 과거"},{t:"."}]},
+  {tokens:["The","ticket","prices","increased","last","month."],verb:[3,3],roles:[{r:[0,2],role:"S"}],mods:[{r:[4,5],t:"adv"}],form:1,vb:"increase — 전치사 없이 쓰는 1형식 동사 (늘어나다·오르다)",
+   trans:[{t:"표 가격"},{b:["은"],k:"S"},{t:" 지난달에 올"},{b:["랐다"],k:"E",o:["른다","랐다","를 것이다"],h:"increased → 과거"},{t:"."}]},
+  {tokens:["A","new","problem","arose","during","the","meeting."],verb:[3,3],roles:[{r:[0,2],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"arise — '생기다' 1형식 동사 (arise-arose-arisen)",
+   trans:[{t:"새로운 문제"},{b:["는"],k:"S"},{t:" 회의 중에 생"},{b:["겼다"],k:"E",o:["긴다","겼다","길 것이다"],h:"arose → 과거"},{t:"."}]},
+  {tokens:["The","accident","occurred","near","the","school."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"occur — '일어나다' 1형식 자동사 · 수동태 불가 (was occurred ✕)",
+   trans:[{t:"그 사고"},{b:["는"],k:"S"},{t:" 학교 근처"},{b:["에서"],h:"near → ~'에서' (장소)"},{t:" 일어"},{b:["났다"],k:"E",o:["난다","났다","날 것이다"],h:"occurred → 과거"},{t:"."}]},
+  {tokens:["This","plant","thrives","in","hot","weather."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"thrive — '번성하다·잘 자라다' 1형식 동사",
+   trans:[{t:"이 식물"},{b:["은"],k:"S"},{t:" 더운 날씨"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" 잘 "},{b:["자란다"],k:"E",o:["자란다","자랐다","자랄 것이다"],h:"thrives → 현재"},{t:"."}]},
+  {tokens:["Everything","depends","on","your","choice."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,vb:"depend on — 동사+전치사 한 덩어리 1형식 (~에 달려 있다)",
+   trans:[{t:"모든 것"},{b:["은"],k:"S"},{t:" 너의 선택"},{b:["에"],h:"depend on → ~'에' 달려 있다",w:{"을":"depend on은 '~에 달려 있다'!","를":"depend on은 '~에 달려 있다'!"}},{t:" 달려 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"depends → 현재"},{t:"."}]},
+  {tokens:["The","two","plans","differ","from","each","other."],verb:[3,3],roles:[{r:[0,2],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"differ from — '~와 다르다' 1형식 (3형식 아님!)",
+   trans:[{t:"그 두 계획"},{b:["은"],k:"S"},{t:" 서로 "},{b:["다르다"],k:"E",o:["다르다","달랐다","다를 것이다"],h:"differ → 현재"},{t:"."}]}
  ]
 },
 {
@@ -430,7 +442,7 @@ const SETS=[
  items:[
   {tokens:["She","is","a","nurse."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[],form:2,
    trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 간호사"},{b:["다"],k:"E",o:["다","였다","일 것이다"],h:"is → 현재"},{t:"."}]},
-  {tokens:["That","sounds","great."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[],form:2,
+  {tokens:["That","sounds","great."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[],form:2,vb:"sound — 감각동사 2형식: 보어엔 형용사! (sounds greatly ✕)",
    trans:[{t:"그것"},{b:["은"],k:"S"},{t:" 좋게 "},{b:["들린다"],k:"E",o:["들린다","들렸다","들릴 것이다"],h:"sounds → 현재"},{t:"."}]},
   {tokens:["The","soup","tastes","salty."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,
    trans:[{t:"그 수프"},{b:["는"],k:"S"},{t:" 짠맛"},{b:["이"],h:"맛'이' 나다"},{t:" "},{b:["난다"],k:"E",o:["난다","났다","날 것이다"],h:"tastes → 현재"},{t:"."}]},
@@ -438,33 +450,53 @@ const SETS=[
    trans:[{t:"잎들"},{b:["은"],k:"S"},{t:" 빨갛게 변"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"turned → 과거"},{t:"."}]},
   {tokens:["You","look","tired","today."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[{r:[3,3],t:"adv"}],form:2,
    trans:[{t:"너"},{b:["는"],k:"S"},{t:" 오늘 피곤해 "},{b:["보인다"],k:"E",o:["보인다","보였다","보일 것이다"],h:"look → 현재"},{t:"."}]},
-  {tokens:["The","room","remained","quiet."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,
+  {tokens:["The","room","remained","quiet."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,vb:"remain — '~한 상태로 있다' 상태 2형식 (1형식 '남다'와 구별)",
    trans:[{t:"방"},{b:["은"],k:"S"},{t:" 조용한 상태"},{b:["로"],h:"상태'로' 있다"},{t:" 있"},{b:["었다"],k:"E",o:["다","었다","을 것이다"],h:"remained → 과거"},{t:"."}]},
-  {tokens:["He","became","a","famous","singer."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"C"}],mods:[],form:2,
+  {tokens:["He","became","a","famous","singer."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"C"}],mods:[],form:2,vb:"become — '~이 되다' 변화 2형식의 대표 동사",
    trans:[{t:"그"},{b:["는"],k:"S"},{t:" 유명한 가수"},{b:["가"],k:"BC"},{t:" "},{b:["되었다"],k:"E",o:["된다","되었다","될 것이다"],h:"became → 과거"},{t:"."}]},
-  {tokens:["The","rumor","proved","false."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,
-   trans:[{t:"그 소문"},{b:["은"],k:"S"},{t:" 거짓"},{b:["으로"],h:"~'으로' 판명되다"},{t:" 판명"},{b:["되었다"],k:"E",o:["된다","되었다","될 것이다"],h:"proved → 과거"},{t:"."}]}
+  {tokens:["The","rumor","proved","false."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,vb:"prove — '~로 판명되다' 판단 2형식 동사 (seem·appear·turn out과 한 묶음)",
+   trans:[{t:"그 소문"},{b:["은"],k:"S"},{t:" 거짓"},{b:["으로"],h:"~'으로' 판명되다"},{t:" 판명"},{b:["되었다"],k:"E",o:["된다","되었다","될 것이다"],h:"proved → 과거"},{t:"."}]},
+  {tokens:["The","milk","went","bad","overnight."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[{r:[4,4],t:"adv"}],form:2,vb:"go — 'go+형용사(나쁜 변화)'면 2형식 (go bad 상하다)",
+   trans:[{t:"우유"},{b:["는"],k:"S"},{t:" 밤사이에 상"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"went bad → 과거"},{t:"."}]},
+  {tokens:["Her","dream","finally","came","true."],verb:[3,3],roles:[{r:[0,1],role:"S"},{r:[4,4],role:"C"}],mods:[{r:[2,2],t:"adv"}],form:2,vb:"come — 'come true 이루어지다'처럼 변화 2형식으로도 쓰인다",
+   trans:[{t:"그녀의 꿈"},{b:["은"],k:"S"},{t:" 마침내 이루어"},{b:["졌다"],k:"E",o:["진다","졌다","질 것이다"],h:"came true → 과거"},{t:"."}]},
+  {tokens:["He","got","angry","at","the","news."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[{r:[3,5],t:"adv"}],form:2,vb:"get — 'get+형용사 ~하게 되다' 변화 2형식",
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 그 소식"},{b:["에"],h:"at the news → ~'에' (원인)"},{t:" 화"},{b:["가"],h:"화'가' 나다"},{t:" "},{b:["났다"],k:"E",o:["난다","났다","날 것이다"],h:"got → 과거"},{t:"."}]},
+  {tokens:["The","story","seems","true."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,vb:"seem — '~인 것 같다' 판단 2형식 동사",
+   trans:[{t:"그 이야기"},{b:["는"],k:"S"},{t:" 사실인 것 "},{b:["같다"],k:"E",o:["같다","같았다","같을 것이다"],h:"seems → 현재"},{t:"."}]},
+  {tokens:["The","weather","stayed","cold","for","a","week."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[{r:[4,6],t:"adv"}],form:2,vb:"stay — '~한 상태로 있다' 상태 2형식 · 보어엔 형용사! (coldly ✕)",
+   trans:[{t:"날씨"},{b:["는"],k:"S"},{t:" 일주일 동안 계속 "},{b:["추웠다"],k:"E",o:["춥다","추웠다","추울 것이다"],h:"stayed → 과거"},{t:"."}]}
  ]
 },
 {
  id:"f3", num:"3형식", name:"동사 뒤엔 목적어", pattern:"S + V + O",
  items:[
-  {tokens:["She","married","a","kind","doctor."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[],form:3,
+  {tokens:["She","married","a","kind","doctor."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[],form:3,vb:"marry — marry with ✕! 전치사 없이 바로 목적어 (자동사로 착각 1순위)",
    trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 친절한 의사"},{b:["와"],h:"marry O → O'와' 결혼하다 (전치사 없음!)",w:{"를":"영어는 marry+O, 우리말은 '~와'!","을":"우리말은 '~와 결혼하다'!"}},{t:" 결혼"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"married → 과거"},{t:"."}]},
-  {tokens:["We","discussed","the","problem","for","an","hour."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,
+  {tokens:["We","discussed","the","problem","for","an","hour."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,vb:"discuss — discuss about ✕! 바로 목적어를 받는 3형식",
    trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 그 문제"},{b:["를"],k:"O"},{t:" 한 시간 동안 논의"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"discussed → 과거"},{t:"."}]},
-  {tokens:["He","entered","the","room","quietly."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,
+  {tokens:["He","entered","the","room","quietly."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,vb:"enter — enter into ✕! 바로 목적어를 받는 3형식",
    trans:[{t:"그"},{b:["는"],k:"S"},{t:" 조용히 방"},{b:["에"],h:"enter O → O'에' 들어가다 (전치사 없음!)",w:{"을":"우리말은 '~에 들어가다'!","를":"우리말은 '~에 들어가다'!"}},{t:" "},{b:["들어갔다"],k:"E",o:["들어간다","들어갔다","들어갈 것이다"],h:"entered → 과거"},{t:"."}]},
   {tokens:["She","answered","my","question","with","a","smile."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,
    trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 미소로 나의 질문"},{b:["에"],h:"answer O → O'에' 답하다 (전치사 없음!)",w:{"을":"우리말은 '질문에 답하다'!","를":"우리말은 '질문에 답하다'!"}},{t:" 답"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"answered → 과거"},{t:"."}]},
-  {tokens:["My","little","brother","resembles","my","father."],verb:[3,3],roles:[{r:[0,2],role:"S"},{r:[4,5],role:"O"}],mods:[],form:3,
+  {tokens:["My","little","brother","resembles","my","father."],verb:[3,3],roles:[{r:[0,2],role:"S"},{r:[4,5],role:"O"}],mods:[],form:3,vb:"resemble — '~를 닮다' 3형식 (수동태·진행형 ✕)",
    trans:[{t:"나의 남동생"},{b:["은"],k:"S"},{t:" 아버지"},{b:["를"],k:"O"},{t:" "},{b:["닮았다"],k:"E",o:["닮았다","닮을 것이다","닮곤 했다"],h:"resembles → 현재의 상태(닮았다)"},{t:"."}]},
   {tokens:["They","put","off","the","game","because","of","the","rain."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[{r:[5,8],t:"adv"}],form:3,
    trans:[{t:"그들"},{b:["은"],k:"S"},{t:" 비 때문에 경기"},{b:["를"],k:"O"},{t:" 연기"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"put off → 과거"},{t:"."}]},
   {tokens:["I","finally","reached","the","top","of","the","mountain."],verb:[2,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[{r:[1,1],t:"adv"},{r:[5,7],t:"adj"}],form:3,
    trans:[{t:"나"},{b:["는"],k:"S"},{t:" 마침내 산"},{b:["의"],h:"(of the mountain) 형용사구 → '~의'"},{t:" 정상"},{b:["에"],h:"reach O → O'에' 도착하다 (전치사 없음!)",w:{"을":"우리말은 '~에 도착하다'!","를":"우리말은 '~에 도착하다'!"}},{t:" 도착"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"reached → 과거"},{t:"."}]},
   {tokens:["Teens","spend","too","much","money","on","game","items."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[{r:[5,7],t:"adv"}],form:3,
-   trans:[{t:"십대들"},{b:["은"],k:"S"},{t:" 게임 아이템"},{b:["에"],h:"spend O on A → A'에' O를 쓰다"},{t:" 너무 많은 돈"},{b:["을"],k:"O"},{t:" "},{b:["쓴다"],k:"E",o:["쓴다","썼다","쓸 것이다"],h:"spend → 현재"},{t:"."}]}
+   trans:[{t:"십대들"},{b:["은"],k:"S"},{t:" 게임 아이템"},{b:["에"],h:"spend O on A → A'에' O를 쓰다"},{t:" 너무 많은 돈"},{b:["을"],k:"O"},{t:" "},{b:["쓴다"],k:"E",o:["쓴다","썼다","쓸 것이다"],h:"spend → 현재"},{t:"."}]},
+  {tokens:["We","attended","the","meeting","yesterday."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,vb:"attend — 전치사 없이 바로 목적어! (attend at ✕) 자동사로 착각하기 쉬운 3형식",
+   trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 어제 그 회의"},{b:["에"],h:"attend O → O'에' 참석하다 (전치사 없음!)",w:{"을":"우리말은 '~에 참석하다'!","를":"우리말은 '~에 참석하다'!"}},{t:" 참석"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"attended → 과거"},{t:"."}]},
+  {tokens:["The","police","approached","the","building","slowly."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,4],role:"O"}],mods:[{r:[5,5],t:"adv"}],form:3,vb:"approach — approach to ✕, 바로 목적어를 받는 3형식",
+   trans:[{t:"경찰"},{b:["은"],k:"S"},{t:" 천천히 그 건물"},{b:["에"],h:"approach O → O'에' 다가가다 (전치사 없음!)",w:{"을":"우리말은 '~에 다가가다'!","를":"우리말은 '~에 다가가다'!"}},{t:" "},{b:["다가갔다"],k:"E",o:["다가간다","다가갔다","다가갈 것이다"],h:"approached → 과거"},{t:"."}]},
+  {tokens:["She","mentioned","the","plan","briefly."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,vb:"mention — mention about ✕, 바로 목적어! (discuss와 한 묶음)",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 그 계획"},{b:["을"],k:"O"},{t:" 짧게 언급"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"mentioned → 과거"},{t:"."}]},
+  {tokens:["The","rain","prevented","us","from","leaving."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,5],t:"adv"}],form:3,vb:"prevent O from -ing — 'O가 ~하지 못하게 막다' 방해·금지 3형식 공식",
+   trans:[{t:"비"},{b:["는"],k:"S"},{t:" 우리"},{b:["가"],h:"prevent O from -ing → O'가' ~하지 못하게",w:{"를":"'O가 ~하지 못하게 막다' 틀!","을":"'O가 ~하지 못하게 막다' 틀!"}},{t:" 떠나지 못하게 "},{b:["막았다"],k:"E",o:["막는다","막았다","막을 것이다"],h:"prevented → 과거"},{t:"."}]},
+  {tokens:["The","school","provides","students","with","free","lunch."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,vb:"provide O with A — 'O에게 A를 제공하다' 제공 3형식 공식 (supply·present도 동일)",
+   trans:[{t:"학교"},{b:["는"],k:"S"},{t:" 학생들"},{b:["에게","한테"],h:"provide O with A → O'에게' A를 제공"},{t:" 무료 점심"},{b:["을"],h:"with A → A'를' 제공",w:{"과":"with지만 여기선 '~를 제공하다'!","와":"with지만 여기선 '~를 제공하다'!"}},{t:" "},{b:["제공한다"],k:"E",o:["제공한다","제공했다","제공할 것이다"],h:"provides → 현재"},{t:"."}]}
  ]
 },
 {
@@ -476,7 +508,7 @@ const SETS=[
    trans:[{t:"그"},{b:["는"],k:"S"},{t:" 우리"},{b:["에게","한테"],k:"IO"},{t:" 자신의 새 발명품"},{b:["을"],k:"O"},{t:" 보여 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"showed → 과거"},{t:"."}]},
   {tokens:["The","teacher","asked","me","a","difficult","question."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,
    trans:[{t:"선생님"},{b:["은"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 어려운 질문"},{b:["을"],k:"O"},{t:" 하"},{b:["셨다"],k:"E",o:["신다","셨다","실 것이다"],h:"asked → 과거"},{t:"."}]},
-  {tokens:["My","dad","made","me","a","wooden","chair."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,
+  {tokens:["My","dad","made","me","a","wooden","chair."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,vb:"make — 4형식 '만들어 주다'(IO+DO) / 5형식 '~하게 만들다'(O+C) — 뒤 구조로 구분!",
    trans:[{t:"나의 아빠"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 나무 의자"},{b:["를"],k:"O"},{t:" 만들어 "},{b:["주셨다"],k:"E",o:["주신다","주셨다","주실 것이다"],h:"made → 과거"},{t:"."}]},
   {tokens:["She","sent","her","friend","a","birthday","gift."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,
    trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 친구"},{b:["에게","한테"],k:"IO"},{t:" 생일 선물"},{b:["을"],k:"O"},{t:" "},{b:["보냈다"],k:"E",o:["보낸다","보냈다","보낼 것이다"],h:"sent → 과거"},{t:"."}]},
@@ -484,29 +516,47 @@ const SETS=[
    trans:[{t:"나"},{b:["는"],k:"S"},{t:" 내일 너"},{b:["에게","한테"],k:"IO"},{t:" 내 우산"},{b:["을"],k:"O"},{t:" "},{b:["빌려줄 것이다"],k:"E",o:["빌려준다","빌려주었다","빌려줄 것이다"],h:"will lend → 미래"},{t:"."}]},
   {tokens:["The","coach","teaches","children","swimming","on","weekends."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,4],role:"DO"}],mods:[{r:[5,6],t:"adv"}],form:4,
    trans:[{t:"코치"},{b:["는"],k:"S"},{t:" 주말마다 아이들"},{b:["에게","한테"],k:"IO"},{t:" 수영"},{b:["을"],k:"O"},{t:" "},{b:["가르친다"],k:"E",o:["가르친다","가르쳤다","가르칠 것이다"],h:"teaches → 현재(반복)"},{t:"."}]},
-  {tokens:["She","bought","her","son","new","sneakers."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"IO"},{r:[4,5],role:"DO"}],mods:[],form:4,
-   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 아들"},{b:["에게","한테"],k:"IO"},{t:" 새 운동화"},{b:["를"],k:"O"},{t:" 사 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"bought → 과거"},{t:"."}]}
+  {tokens:["She","bought","her","son","new","sneakers."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"IO"},{r:[4,5],role:"DO"}],mods:[],form:4,vb:"buy — 4형식이면 '사 주다' (give·show·send·hand·award와 한 묶음)",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 아들"},{b:["에게","한테"],k:"IO"},{t:" 새 운동화"},{b:["를"],k:"O"},{t:" 사 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"bought → 과거"},{t:"."}]},
+  {tokens:["The","judge","awarded","her","the","first","prize."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,vb:"award — '수여해 주다' 4형식 동사",
+   trans:[{t:"심사위원"},{b:["은"],k:"S"},{t:" 그녀"},{b:["에게","한테"],k:"IO"},{t:" 1등 상"},{b:["을"],k:"O"},{t:" 수여"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"awarded → 과거"},{t:"."}]},
+  {tokens:["He","handed","me","the","salt."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,4],role:"DO"}],mods:[],form:4,vb:"hand — '건네주다' 4형식 동사",
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 소금"},{b:["을"],k:"O"},{t:" 건네"},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"handed → 과거"},{t:"."}]},
+  {tokens:["My","uncle","got","me","a","concert","ticket."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,vb:"get — 4형식이면 '구해 주다'",
+   trans:[{t:"나의 삼촌"},{b:["은"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 콘서트 표"},{b:["를"],k:"O"},{t:" 구해 "},{b:["주셨다"],k:"E",o:["주신다","주셨다","주실 것이다"],h:"got → 과거"},{t:"."}]},
+  {tokens:["She","found","him","a","nice","seat."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO"}],mods:[],form:4,vb:"find — 4형식 '찾아 주다' / 5형식 'O가 ~임을 알다' — 뒤 구조(IO+DO인가, O=C인가)로 구분!",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 그"},{b:["에게","한테"],k:"IO"},{t:" 좋은 자리"},{b:["를"],k:"O"},{t:" 찾아 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"found → 과거"},{t:"."}]}
  ]
 },
 {
  id:"f5", num:"5형식", name:"O와 OC의 관계", pattern:"S + V + O + OC",
  items:[
-  {tokens:["The","news","made","everyone","happy."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,
+  {tokens:["The","news","made","everyone","happy."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,vb:"make — O 뒤에 보어(happy)가 오면 5형식 '~하게 만들다'",
    trans:[{t:"그 소식"},{b:["은"],k:"S"},{t:" 모두"},{b:["를"],k:"O"},{t:" 행복하게 "},{b:["만들었다"],k:"E",o:["만든다","만들었다","만들 것이다"],h:"made → 과거"},{t:"."}]},
-  {tokens:["People","call","the","lion","the","king","of","animals."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,5],role:"OC"}],mods:[{r:[6,7],t:"adj"}],form:5,
+  {tokens:["People","call","the","lion","the","king","of","animals."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,5],role:"OC"}],mods:[{r:[6,7],t:"adj"}],form:5,vb:"call — 'O를 C라고 부르다' 5형식",
    trans:[{t:"사람들"},{b:["은"],k:"S"},{t:" 사자"},{b:["를"],k:"O"},{t:" 동물"},{b:["의"],h:"(of animals) 형용사구 → '~의'",w:{"을":"of는 '~의'로 붙여!","를":"of는 '~의'로 붙여!"}},{t:" 왕"},{b:["이라고"],h:"call O C → C'(이)라고' 부르다",w:{"을":"부르는 이름 뒤엔 ~(이)라고!","를":"부르는 이름 뒤엔 ~(이)라고!"}},{t:" "},{b:["부른다"],k:"E",o:["부른다","불렀다","부를 것이다"],h:"call → 현재"},{t:"."}]},
   {tokens:["We","found","the","box","empty."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,
    trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 그 상자"},{b:["가"],h:"find O C → O'가' C임을 알다",w:{"를":"'O가 ~임을 알았다' 틀!","을":"'O가 ~임을 알았다' 틀!"}},{t:" 비어 있음을 "},{b:["알았다"],k:"E",o:["안다","알았다","알 것이다"],h:"found → 과거"},{t:"."}]},
-  {tokens:["My","parents","want","me","to","be","a","doctor."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,7],role:"OC"}],mods:[],form:5,
+  {tokens:["My","parents","want","me","to","be","a","doctor."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,7],role:"OC"}],mods:[],form:5,vb:"want O to V — to V 보어 5형식의 대표 동사",
    trans:[{t:"나의 부모님"},{b:["은"],k:"S"},{t:" 내"},{b:["가"],h:"want O to V → O'가' ~하기를",w:{"를":"COREA형: 'O가 ~하기를'!","을":"COREA형: 'O가 ~하기를'!"}},{t:" 의사가 되기"},{b:["를"],k:"O"},{t:" "},{b:["원하신다"],k:"E",o:["원하신다","원하셨다","원하실 것이다"],h:"want → 현재"},{t:"."}]},
   {tokens:["The","doctor","advised","him","to","exercise","every","day."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,7],role:"OC"}],mods:[],form:5,
    trans:[{t:"의사"},{b:["는"],k:"S"},{t:" 그"},{b:["에게","한테"],k:"IO",h:"advise O to V → O'에게' ~하라고"},{t:" 매일 운동하라"},{b:["고"],h:"~하라'고' 권하다"},{t:" 권"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"advised → 과거"},{t:"."}]},
-  {tokens:["Mom","made","me","clean","my","room."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,
+  {tokens:["Mom","made","me","clean","my","room."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,vb:"make — 사역동사: make O + 동사원형 (~하게 시키다)",
    trans:[{t:"엄마"},{b:["는"],k:"S"},{t:" 내"},{b:["가"],h:"사역 make O V → O'가' ~하게 하다",w:{"를":"사역: 'O가 ~하게' 하다!","을":"사역: 'O가 ~하게' 하다!"}},{t:" 방"},{b:["을"],k:"O"},{t:" 청소하게 하"},{b:["셨다"],k:"E",o:["신다","셨다","실 것이다"],h:"made → 과거"},{t:"."}]},
-  {tokens:["I","heard","someone","call","my","name","last","night."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[{r:[6,7],t:"adv"}],form:5,
+  {tokens:["I","heard","someone","call","my","name","last","night."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[{r:[6,7],t:"adv"}],form:5,vb:"hear — 지각동사: hear O + 동사원형/-ing",
    trans:[{t:"나"},{b:["는"],k:"S"},{t:" 어젯밤 누군가"},{b:["가"],h:"지각 hear O V → O'가' ~하는 것을"},{t:" 내 이름"},{b:["을"],k:"O"},{t:" 부르는 것을 "},{b:["들었다"],k:"E",o:["듣는다","들었다","들을 것이다"],h:"heard → 과거"},{t:"."}]},
-  {tokens:["This","app","helps","students","study","English."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,5],role:"OC"}],mods:[],form:5,
-   trans:[{t:"이 앱"},{b:["은"],k:"S"},{t:" 학생들"},{b:["이"],h:"help O V → O'이/가' ~하도록"},{t:" 영어"},{b:["를"],k:"O"},{t:" 공부하도록 "},{b:["돕는다"],k:"E",o:["돕는다","도왔다","도울 것이다"],h:"helps → 현재"},{t:"."}]}
+  {tokens:["This","app","helps","students","study","English."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,5],role:"OC"}],mods:[],form:5,vb:"help — help O (to) V: to를 써도 되고 빼도 되는 준사역동사",
+   trans:[{t:"이 앱"},{b:["은"],k:"S"},{t:" 학생들"},{b:["이"],h:"help O V → O'이/가' ~하도록"},{t:" 영어"},{b:["를"],k:"O"},{t:" 공부하도록 "},{b:["돕는다"],k:"E",o:["돕는다","도왔다","도울 것이다"],h:"helps → 현재"},{t:"."}]},
+  {tokens:["We","consider","him","a","true","leader."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,vb:"consider — 'O를 C로 여기다' 5형식 (think·believe와 한 묶음)",
+   trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 그"},{b:["를"],k:"O"},{t:" 진정한 지도자"},{b:["로"],h:"consider O C → C'로' 여기다",w:{"를":"여기는 내용 앞엔 '~로'!","을":"여기는 내용 앞엔 '~로'!"}},{t:" "},{b:["여긴다"],k:"E",o:["여긴다","여겼다","여길 것이다"],h:"consider → 현재"},{t:"."}]},
+  {tokens:["They","named","the","baby","Mina."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,vb:"name — 'O를 C라고 이름 짓다' 5형식 (call과 한 묶음)",
+   trans:[{t:"그들"},{b:["은"],k:"S"},{t:" 아기"},{b:["를"],k:"O"},{t:" 미나"},{b:["라고"],h:"name O C → C'(이)라고' 이름 짓다",w:{"를":"이름 뒤엔 ~(이)라고!","을":"이름 뒤엔 ~(이)라고!"}},{t:" 이름 "},{b:["지었다"],k:"E",o:["짓는다","지었다","지을 것이다"],h:"named → 과거"},{t:"."}]},
+  {tokens:["The","teacher","allowed","us","to","use","phones."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,6],role:"OC"}],mods:[],form:5,vb:"allow O to V — to V 보어를 쓰는 5형식 (want·expect·advise·tell과 한 묶음)",
+   trans:[{t:"선생님"},{b:["은"],k:"S"},{t:" 우리"},{b:["가"],h:"allow O to V → O'가' ~하도록",w:{"를":"'O가 ~하도록 허락' 틀!","을":"'O가 ~하도록 허락' 틀!"}},{t:" 휴대폰"},{b:["을"],k:"O"},{t:" 쓰도록 허락"},{b:["하셨다"],k:"E",o:["하신다","하셨다","하실 것이다"],h:"allowed → 과거"},{t:"."}]},
+  {tokens:["She","let","me","use","her","laptop."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,vb:"let — 사역동사: let O + 동사원형 (let O to V ✕)",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 내"},{b:["가"],h:"사역 let O V → O'가' ~하게 해 주다",w:{"를":"사역: 'O가 ~하게' 해 주다!","을":"사역: 'O가 ~하게' 해 주다!"}},{t:" 자기 노트북"},{b:["을"],k:"O"},{t:" 쓰게 해 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"let → 과거"},{t:"."}]},
+  {tokens:["I","found","the","book","easy."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,vb:"found the book easy(5형식: 쉽다는 걸 알았다) ≠ found the book easily(3형식: 쉽게 찾았다) — 보어 자리엔 형용사!",
+   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그 책"},{b:["이"],h:"find O C → O'이/가' C임을 알다",w:{"을":"'O가 ~임을 알았다' 틀!","를":"'O가 ~임을 알았다' 틀!"}},{t:" 쉽다는 것을 "},{b:["알았다"],k:"E",o:["안다","알았다","알 것이다"],h:"found → 과거"},{t:"."}]}
  ]
 }
 ];
@@ -628,7 +678,19 @@ const CLAUSE_SETS=[
  {tokens:["What","he","said","was","true."],verb:[3,3],sv:[[2,2]],roles:[{r:[0,2],role:"S",cl:"n"},{r:[4,4],role:"C"}],mods:[],form:2,
   trans:[{t:"그"},{b:["가"],k:"SP"},{t:" 말한 것"},{b:["은"],k:"S"},{t:" "},{b:["사실이었다"],k:"E",o:["사실이다","사실이었다","사실일 것이다"],h:"was → 과거"},{t:"."}]}
 ]},
-{id:"c2",num:"관계사절",name:"( ) 명사를 꾸미는 절",pattern:"수식 대상 찾기",items:[
+{id:"c1w",num:"의문사절",name:"[ ] ~인지/~하는지",pattern:"[의문사+S′+V′] 통째로 명사",items:[
+ {tokens:["I","don't","know","where","she","lives."],verb:[1,2],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[3,5],role:"O",cl:"n"}],mods:[],form:3,vb:"know의 목적어 자리에 [의문사절]이 통째로 들어간 3형식",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그녀"},{b:["가"],k:"SP"},{t:" 어디에 사는지 "},{b:["모른다"],k:"E",o:["모른다","몰랐다","모를 것이다"],h:"don't know → 현재"},{t:"."}]},
+ {tokens:["Nobody","knows","why","he","left","early."],verb:[1,1],sv:[[4,4]],roles:[{r:[0,0],role:"S"},{r:[2,5],role:"O",cl:"n"}],mods:[],form:3,vb:"[why+S′+V′] 의문사절 = knows의 목적어",
+  trans:[{t:"아무도 그"},{b:["가"],k:"SP"},{t:" 왜 일찍 떠났는지 모"},{b:["른다"],k:"E",o:["른다","를 것이다","르곤 했다"],h:"knows → 현재 (nobody knows = 아무도 모른다)"},{t:"."}]},
+ {tokens:["What","matters","is","your","effort."],verb:[2,2],sv:[[1,1]],roles:[{r:[0,1],role:"S",cl:"n"},{r:[3,4],role:"C"}],mods:[],form:2,vb:"what절이 주어가 된 2형식 — what = '~하는 것'",
+  trans:[{t:"중요한 것"},{b:["은"],k:"S"},{t:" 너의 노력"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["She","asked","me","what","I","wanted."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO",cl:"n"}],mods:[],form:4,vb:"ask — 4형식: IO에게 + [의문사절]을 묻다",
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 내"},{b:["가"],k:"SP"},{t:" 무엇을 원하는지 "},{b:["물었다"],k:"E",o:["묻는다","물었다","물을 것이다"],h:"asked → 과거"},{t:"."}]},
+ {tokens:["I","wonder","if","the","store","is","open."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,6],role:"O",cl:"n"}],mods:[],form:3,vb:"if/whether절 = '~인지 (아닌지)' 명사절",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 가게"},{b:["가"],k:"SP"},{t:" 열려 있는지 "},{b:["궁금하다"],k:"E",o:["궁금하다","궁금했다","궁금할 것이다"],h:"wonder → 현재"},{t:"."}]}
+]},
+{id:"c2",num:"관계대명사절",name:"( ) 명사를 꾸미는 절",pattern:"수식 대상 찾기",items:[
  {tokens:["I","have","a","friend","who","lives","in","Busan."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"부산에 사는",dk:["부산에 살기 때문에","부산에 살 때"]}],form:3,
   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 부산"},{b:["에"],h:"in Busan → 부산'에'"},{t:" 사는 친구"},{b:["가"],h:"have → '~가 있다'",w:{"를":"우리말은 '친구가 있다'!","을":"우리말은 '친구가 있다'!"}},{t:" "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"have → 현재"},{t:"."}]},
  {tokens:["The","cake","which","she","made","was","delicious."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"그녀가 만든",dk:["그녀가 만들 때","그녀가 만들었기 때문에"]}],form:2,
@@ -637,6 +699,16 @@ const CLAUSE_SETS=[
   trans:[{t:"이것"},{b:["은"],k:"S"},{t:" 내"},{b:["가"],k:"SP"},{t:" 어제 산 책"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
  {tokens:["The","girl","who","is","wearing","a","blue","cap","is","my","sister."],verb:[8,8],sv:[[3,4]],roles:[{r:[0,1],role:"S"},{r:[9,10],role:"C"}],mods:[{r:[2,7],t:"adj",tgt:[0,1],ko:"파란 모자를 쓰고 있는",dk:["파란 모자를 쓸 때","파란 모자 때문에"]}],form:2,
   trans:[{t:"파란 모자를 쓰고 있는 소녀"},{b:["는"],k:"S"},{t:" 내 여동생"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]}
+]},
+{id:"c2b",num:"관계부사절",name:"( ) 장소·시간·이유를 꾸미는 절",pattern:"where · when · why",items:[
+ {tokens:["This","is","the","place","where","we","first","met."],verb:[1,1],sv:[[7,7]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"우리가 처음 만난",dk:["우리가 처음 만났을 때","우리가 처음 만나서"]}],form:2,vb:"where절 — 장소 명사(the place)를 꾸미는 형용사절",
+  trans:[{t:"이곳"},{b:["은"],k:"S"},{t:" 우리"},{b:["가"],k:"SP"},{t:" 처음 만난 장소"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["I","remember","the","day","when","we","won","the","game."],verb:[1,1],sv:[[6,6]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,8],t:"adj",tgt:[2,3],ko:"우리가 경기에서 이긴",dk:["우리가 경기에서 이길 때","우리가 이겼기 때문에"]}],form:3,vb:"when절 — 시간 명사(the day)를 꾸미는 형용사절 (부사절 when과 구별!)",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 우리"},{b:["가"],k:"SP"},{t:" 경기에서 이긴 날"},{b:["을"],k:"O"},{t:" "},{b:["기억한다"],k:"E",o:["기억한다","기억했다","기억할 것이다"],h:"remember → 현재"},{t:"."}]},
+ {tokens:["I","know","the","reason","why","she","was","angry."],verb:[1,1],sv:[[6,6]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"그녀가 화가 난",dk:["그녀가 화가 나서","그녀가 화가 날 때"]}],form:3,vb:"why절 — 이유 명사(the reason)를 꾸미는 형용사절",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그녀"},{b:["가"],k:"SP"},{t:" 화가 난 이유"},{b:["를"],k:"O"},{t:" "},{b:["안다"],k:"E",o:["안다","알았다","알 것이다"],h:"know → 현재"},{t:"."}]},
+ {tokens:["The","hotel","where","we","stayed","was","clean."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"우리가 묵었던",dk:["우리가 묵을 때","우리가 묵어서"]}],form:2,vb:"주어(The hotel) 바로 뒤에 where절이 끼어든 형태 — V는 절 밖의 was!",
+  trans:[{t:"우리"},{b:["가"],k:"SP"},{t:" 묵었던 호텔"},{b:["은"],k:"S"},{t:" "},{b:["깨끗했다"],k:"E",o:["깨끗하다","깨끗했다","깨끗할 것이다"],h:"was → 과거"},{t:"."}]}
 ]},
 {id:"c3",num:"부사절",name:"〈 〉 시간·조건·이유·양보",pattern:"접속사절 괄호",items:[
  {tokens:["When","the","rain","stopped,","we","went","outside."],verb:[5,5],sv:[[3,3]],roles:[{r:[4,4],role:"S"}],mods:[{r:[0,3],t:"adv",ko:"비가 그쳤을 때",dk:["비가 그치면","비가 그쳤기 때문에"]},{r:[6,6],t:"adv"}],form:1,
@@ -826,11 +898,16 @@ function renderHomeOld(){
 
 /* ================= 홈: STEP 1~4 로드맵 ================= */
 const CHAPTERS=[
- {st:"STAGE 1",en:"STAGE Ⅰ",tt:"문장성분 · 기본형",cap:"1~5형식 · 구동사 · 시제조동사 · 수동태 → MIX",color:"#6B8AFD",ids:["f1","f2","f3","f4","f5","g1","g2","g3","mix"]},
- {st:"STAGE 2",en:"STAGE Ⅱ",tt:"구와 절",cap:"전치사구 → v-ing · to-v · 분사 → 명사절 · 관계절",color:"#9A86E8",ids:["pA","pX","pS","g4","g5","g6","c1","c2"]},
- {st:"STAGE 3",en:"STAGE Ⅲ",tt:"특수구문",cap:"부사절 · 도치 · 가정법 · 비교 → 기출 보스",color:"#CE7489",ids:["c3","c4","g7","g8","boss"]}
+ {st:"STAGE 1",en:"STAGE Ⅰ",tt:"문장성분 · 기본형",cap:"1단계 뼈대 → 2단계 구(전치사구·준동사) 수식",color:"#6B8AFD",
+  parts:[
+   {t:"1단계 · 뼈대 — 형식 마스터",ids:["f1","f2","f3","f4","f5","g1","g2","g3","mix"]},
+   {t:"2단계 · 구(句) — 전치사구 · 준동사",ids:["pA","pX","pS","g4","g5","g6"]}
+  ],
+  ids:["f1","f2","f3","f4","f5","g1","g2","g3","mix","pA","pX","pS","g4","g5","g6"]},
+ {st:"STAGE 2",en:"STAGE Ⅱ",tt:"절(節)",cap:"명사절 · 의문사절 · 관계대명사절 · 관계부사절 · 부사절",color:"#9A86E8",ids:["c1","c1w","c2","c2b","c3"]},
+ {st:"STAGE 3",en:"STAGE Ⅲ",tt:"특수구문",cap:"도치·There · 가정법 · 비교 → 기출 보스",color:"#CE7489",ids:["c4","g7","g8","boss"]}
 ];
-const ORDER=["f1","f2","f3","f4","f5","g1","g2","g3","mix","pA","pX","pS","g4","g5","g6","c1","c2","c3","c4","g7","g8","boss"];
+const ORDER=["f1","f2","f3","f4","f5","g1","g2","g3","mix","pA","pX","pS","g4","g5","g6","c1","c1w","c2","c2b","c3","c4","g7","g8","boss"];
 function unitById(id){
   if(id==="mix") return {id:"mix",num:"MIX",name:"형식 랜덤 아레나",pattern:"1~5형식 랜덤 10문장",dyn:true};
   return SETS.find(s=>s.id===id)||PREP_SETS.find(s=>s.id===id)||CLAUSE_SETS.find(s=>s.id===id)||GRAM_SETS.find(s=>s.id===id)||(id==="pX"?PX:null)||(id==="pS"?PS_SET:null)||(id==="boss"?BOSS_SET:null);
@@ -872,21 +949,34 @@ function showStage(ci){
   $("spCrumb").innerHTML=`STAGE ${ROMS[ci]} / <em>${done} OF ${ch.ids.length} CLEAR</em>`;
   const body=$("spBody");
   body.innerHTML=`<h2 class="stgh" style="color:${ch.color}">${ch.tt}</h2>
-    <div class="stgcap">${ch.cap}</div><div class="ubtns" id="spU"></div>`;
-  const row=$("spU");
-  ch.ids.forEach((id,ui)=>{
-    const u=unitById(id);
-    const ok=isUnlocked(id);
-    const b=loadBest(id);
-    const cleared=b.stars>=1;
-    const isCur=id===curId;
-    const d=document.createElement("button");
-    d.className="ubtn"+(ok?"":" locked")+(isCur?" cur":"")+(cleared?" clear":"");
-    d.innerHTML=`<i>${String(ui+1).padStart(2,"0")}</i>${u.num}`
-      +(cleared?`<s>★${b.stars}</s>`:"")
-      +(!ok?`<em>🔒</em>`:"");
-    if(ok) d.onclick=()=>{ sTap(); launchUnit(id); };
-    row.appendChild(d);
+    <div class="stgcap">${ch.cap}</div>`;
+  const groups=ch.parts||[{t:"",ids:ch.ids}];
+  let ui=0;
+  groups.forEach(gp=>{
+    if(gp.t){
+      const lb=document.createElement("div");
+      lb.className="stgcap";
+      lb.style.cssText="margin-top:14px;font-weight:800;color:"+ch.color+";opacity:.95;";
+      lb.textContent=gp.t;
+      body.appendChild(lb);
+    }
+    const row=document.createElement("div"); row.className="ubtns";
+    gp.ids.forEach(id=>{
+      ui++;
+      const u=unitById(id);
+      const ok=isUnlocked(id);
+      const b=loadBest(id);
+      const cleared=b.stars>=1;
+      const isCur=id===curId;
+      const d=document.createElement("button");
+      d.className="ubtn"+(ok?"":" locked")+(isCur?" cur":"")+(cleared?" clear":"");
+      d.innerHTML=`<i>${String(ui).padStart(2,"0")}</i>${u.num}`
+        +(cleared?`<s>★${b.stars}</s>`:"")
+        +(!ok?`<em>🔒</em>`:"");
+      if(ok) d.onclick=()=>{ sTap(); launchUnit(id); };
+      row.appendChild(d);
+    });
+    body.appendChild(row);
   });
   if(ci<CHAPTERS.length-1){
     const nb=document.createElement("button"); nb.className="hbtn spnext";
@@ -1208,6 +1298,12 @@ function showStructure(){
   fchip.style.background="#EAF0FF"; fchip.style.color="var(--blue)";
   fchip.textContent=q.form+"형식";
   st.appendChild(fchip);
+  if(q.vb){
+    const vn=document.createElement("div");
+    vn.style.cssText="flex-basis:100%;width:100%;margin-top:6px;padding:8px 12px;border-radius:10px;background:#FFF6E0;border:1.5px solid #F0C34E;color:#7A5200;font-size:13px;font-weight:700;line-height:1.45;text-align:left;";
+    vn.textContent="💡 "+q.vb;
+    st.appendChild(vn);
+  }
   st.classList.add("on");
 }
 function setupTrans(){
