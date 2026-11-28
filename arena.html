@@ -852,19 +852,31 @@ let blanks=[],activeBlank=-1,sentChips=[],pendingTgt=null;
 const $=id=>document.getElementById(id);
 let CURSET=null;
 const cur=()=>CURSET.items[qIdx];
-let VIEW="home";
-function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $(id).classList.add("on"); VIEW=id; }
-/* 뒤로가기: 앱을 나가지 않고 단계별로 홈까지 복귀 */
-function ppgBack(){
-  if(VIEW==="game"||VIEW==="result"){ backToMap(); return true; }
-  if(VIEW==="stpage"){ renderHome(); show("home"); return true; }
-  if(VIEW==="stupage"){ if(STU){ renderHome(); show("home"); } return true; }
-  return false;
+let VIEW="home", NAVLOCK=false;
+/* 뒤로가기: 사용자 조작(탭)으로 화면을 들어갈 때마다 히스토리를 쌓는다
+   — 로드 시 pushState는 크롬이 뒤로가기에서 건너뛰므로 쓰지 않는다 */
+function histPush(v){
+  if(NAVLOCK) return;
+  try{ if(history.state&&history.state.v===v) return; history.pushState({v:v},""); }catch(e){}
 }
-try{ history.pushState({ppg:1},""); }catch(e){}
-window.addEventListener("popstate",()=>{
-  if(ppgBack()){ try{ history.pushState({ppg:1},""); }catch(e){} }
-  else{ try{ history.back(); }catch(e){} }
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $(id).classList.add("on"); VIEW=id;
+  if(id==="stpage") histPush("stpage");
+  else if(id==="game") histPush("game");
+}
+window.addEventListener("popstate",e=>{
+  NAVLOCK=true;
+  try{
+    const v=e.state&&e.state.v;
+    if(VIEW==="game"||VIEW==="result"){
+      if(v==="stpage") backToMap();
+      else { renderHome(); show("home"); }
+    }else if(VIEW==="stpage"){
+      renderHome(); show("home");
+    }
+    /* VIEW==="home": 우리가 쌓은 엔트리가 없으면 자연스럽게 밖으로 나감 */
+  }finally{ NAVLOCK=false; }
 });
 
 /* ================= HOME ================= */
