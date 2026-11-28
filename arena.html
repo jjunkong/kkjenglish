@@ -269,6 +269,11 @@ h1.title,.i-slam,.i-titleKo,#result h2,#smash .word{font-family:'Gothic A1';font
 .sb-bar i{display:block;height:100%;border-radius:4px;}
 .c-reward{font-family:'Chakra Petch';font-size:10px;letter-spacing:1px;color:#8DA0C8;}
 .c-reward b{color:var(--pri);}
+.rankrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:1040px;margin:-4px auto 0;}
+.rk-t{font-family:'Chakra Petch';font-size:10px;letter-spacing:2px;color:#8DA0C8;}
+.rk-p{font-family:'Noto Sans KR';font-size:13px;font-weight:700;color:#2A3A61;background:#fff;border:1.5px solid #D7E2F5;border-radius:999px;padding:8px 16px;box-shadow:0 3px 10px rgba(25,55,135,.08);}
+.rk-p b{font-weight:900;}
+.rk-p.gold{border-color:#F0C34E;background:#FFF9E8;box-shadow:0 4px 14px rgba(240,167,20,.22);}
 .foot{color:#9AA7C6;}
 .foot b{background:linear-gradient(92deg,#1638B8,#2E6BFF);-webkit-background-clip:text;background-clip:text;color:transparent;}
 #btnUnlockAll{color:#9AA7C6;}
@@ -333,6 +338,7 @@ h1.title,.i-slam,.i-titleKo,#result h2,#smash .word{font-family:'Gothic A1';font
     <div class="live">ARENA IS OPEN — 정확도가 곧 점수다</div>
     <button class="hbtn" id="btnStu">👤 게스트</button>
   </div>
+  <div class="rankrow" id="rankrow" style="display:none"></div>
   <div class="sgrid" id="sgrid"></div>
   <div class="c-reward"><b>SCORE</b> 정답 + · 오답 −5&nbsp;&nbsp;&nbsp;<b>REWARD</b> 유닛 400점 → 상품&nbsp;&nbsp;&nbsp;<b>RANK</b> 주간 TOP 게시판 게시</div>
   <button id="btnUnlockAll" style="border:none;background:none;color:#A6AFC4;font-size:12px;text-decoration:underline;cursor:pointer;font-family:'Noto Sans KR';padding:6px;">전체 해금 (선생님용)</button>
@@ -886,6 +892,38 @@ function stuList(){ try{ const l=JSON.parse(localStorage.getItem("ppg_students")
 function saveStuList(l){ try{ localStorage.setItem("ppg_students",JSON.stringify(l)); }catch(e){} }
 function setStu(n){ STU=n; try{ localStorage.setItem("ppg_cur",n); }catch(e){} }
 function loadBest(sid){ try{ return JSON.parse(localStorage.getItem("ppg_"+STU+"_"+sid))||{score:0,stars:0}; }catch(e){ return {score:0,stars:0}; } }
+/* ===== TOP 3 랭킹 — 보다앱(Firebase) 우선, 실패 시 이 패드의 기록 ===== */
+const FB_URL="https://kkjenglish-a831d-default-rtdb.firebaseio.com";
+async function fetchRank(){
+  try{
+    const r=await fetch(FB_URL+"/arenaRank.json",{cache:"no-store"});
+    if(r.ok){
+      const j=await r.json();
+      if(j){
+        const arr=Object.values(j).filter(x=>x&&x.name&&Number(x.total||0)>0);
+        if(arr.length) return arr.sort((a,b)=>(b.total||0)-(a.total||0)).slice(0,3);
+      }
+    }
+  }catch(e){}
+  try{
+    const arr=stuList().map(n=>{
+      let t=0;
+      ORDER.forEach(id=>{ try{ const b=JSON.parse(localStorage.getItem("ppg_"+n+"_"+id)); if(b&&b.score) t+=Number(b.score)||0; }catch(e){} });
+      return {name:n,total:t};
+    }).filter(x=>x.total>0);
+    return arr.sort((a,b)=>b.total-a.total).slice(0,3);
+  }catch(e){ return []; }
+}
+function renderRank(){
+  const box=$("rankrow"); if(!box) return;
+  fetchRank().then(top=>{
+    if(!top||!top.length){ box.style.display="none"; return; }
+    const M=["🥇","🥈","🥉"];
+    box.innerHTML='<span class="rk-t">🏆 ARENA RANKING</span>'+top.map((x,i)=>
+      `<span class="rk-p${i===0?" gold":""}">${M[i]} <b>${String(x.name).replace(/[<>&"]/g,"")}</b> ${Number(x.total).toLocaleString()}점</span>`).join("");
+    box.style.display="";
+  });
+}
 function saveBest(sid,sc,st){ try{ const b=loadBest(sid); localStorage.setItem("ppg_"+STU+"_"+sid,JSON.stringify({score:Math.max(sc,b.score),stars:Math.max(st,b.stars)})); }catch(e){} }
 function renderHomeOld(){
   const el=$("setList"); el.innerHTML="";
@@ -970,6 +1008,7 @@ function renderHome(){
     b.onclick=()=>{ sTap(); showStage(ci); };
     grid.appendChild(b);
   });
+  renderRank();
 }
 function showStage(ci){
   curStage=ci; const ch=CHAPTERS[ci];

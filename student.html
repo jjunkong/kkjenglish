@@ -206,10 +206,17 @@ window.addEventListener('message',async e=>{
   fbPut(`arena/${stu.id}/name`,stu.name);
   const cur=await fbGet(`arena/${stu.id}/best/${rec.unit}`);
   if(!cur||Number(rec.score||0)>Number(cur.score||0)||Number(rec.stars||0)>Number(cur.stars||0)){
-    fbPut(`arena/${stu.id}/best/${rec.unit}`,{
+    await fbPut(`arena/${stu.id}/best/${rec.unit}`,{
       unitName:rec.unitName||'',score:rec.score||0,
       accuracy:rec.accuracy||0,stars:Math.max(Number(rec.stars||0),Number((cur&&cur.stars)||0)),ts:rec.ts||Date.now()
     });
+  }
+  // 랭킹 집계 — 유닛별 최고점 합계를 arenaRank에 갱신 (아레나 TOP 3 표시용)
+  const bests=await fbGet(`arena/${stu.id}/best`);
+  if(bests){
+    let total=0,stars=0;
+    Object.values(bests).forEach(b=>{ total+=Number((b&&b.score)||0); stars+=Number((b&&b.stars)||0); });
+    fbPut(`arenaRank/${stu.id}`,{name:stu.name,total:total,stars:stars,ts:Date.now()});
   }
 });
 
