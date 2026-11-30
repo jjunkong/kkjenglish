@@ -1313,9 +1313,27 @@ function renderPhase(){
   }else if(phase==="trans"){
     setBanner("STEP 7 해석","조사와 어미를 골라 해석을 완성하라!");
     renderTransChips();
+  }else if(phase==="vcheck"){
+    const vw=verbWord();
+    setBanner("LAST CHECK · 동사 정리","「"+vw+"」 — 이 문장에서 몇 형식 동사로 썼지?");
+    for(let f=1;f<=5;f++) mkBtn(c,f+"V","abtn form",()=>submitVCheck(f));
   }else if(phase==="done"){
-    setBanner("CLEAR","문장 뽀개기 완료!");
+    setBanner("CLEAR","「"+verbWord()+"」 = "+cur().form+"형식 동사 ✓ 뽀개기 완료!");
     mkBtn(c,qIdx+1<CURSET.items.length?"다음 문장 →":"결과 보기","abtn next",()=>{ sTap(); nextRound(); });
+  }
+}
+function verbWord(){
+  const q=cur();
+  return q.tokens.slice(q.verb[0],q.verb[1]+1).join(" ").replace(/[.,!?]/g,"");
+}
+function submitVCheck(f){
+  const q=cur();
+  if(f===q.form){
+    good(10,"「"+verbWord()+"」 = "+q.form+"형식 동사!");
+    phase="done"; renderPhase();
+  }else{
+    bad("동사 뒤에 뭐가 남았었는지 떠올려봐!");
+    if(wrongInPhase>=2) toast("힌트: 방금 해석한 뼈대 구조가 그대로 답!","info");
   }
 }
 function mkBtn(parent,txt,cls,fn){ const b=document.createElement("button"); b.className=cls; b.textContent=txt; b.onclick=fn; parent.appendChild(b); return b; }
@@ -1575,7 +1593,7 @@ function submitJosa(j,btnEl){
     const n=nextUnfilled();
     if(n<0){
       if(cur().gem&&sWrong===0){ score+=40; toast("💎 보물 노미스 클리어!  +40","good"); sFanfare(); spawnFrags($("stage"),26,50,40,90); updateHUD(); }
-      phase="done"; setTimeout(()=>renderPhase(),500);
+      phase="vcheck"; setTimeout(()=>renderPhase(),500);
     }
     else setActiveBlank(n);
   }else{
