@@ -110,6 +110,16 @@ h1.title em{font-style:normal;background:linear-gradient(92deg,#16349B 0%,#1E4FD
   background:#fff !important;color:#2E63E8 !important;border:1.5px solid #C9D8F5;border-radius:21px;
   box-shadow:0 3px 10px rgba(46,99,232,.14),inset 0 1px 0 #fff;}
 .btn-back.sp-home:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(46,99,232,.14);}
+#sentence.gem{box-shadow:0 0 0 3px rgba(240,195,78,.55),0 10px 30px rgba(240,167,20,.22);border-radius:16px;}
+#btOv{display:none;position:fixed;inset:0;z-index:300;background:rgba(11,26,56,.45);align-items:center;justify-content:center;padding:20px;}
+#btOv.on{display:flex;}
+.bt-box{background:#fff;border-radius:20px;padding:24px;width:560px;max-width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 24px 60px rgba(11,26,56,.3);color:#13203F;text-align:left;}
+.bt-h{font-family:'Gothic A1',sans-serif;font-weight:900;font-size:22px;margin-bottom:6px;}
+.bt-t{font-size:12.5px;color:#5A6A8C;font-weight:700;line-height:1.5;}
+.bt-sec{margin:14px 0;padding-top:12px;border-top:1px solid #E4ECFA;}
+.bt-row{display:flex;align-items:center;gap:10px;background:#F4F7FD;border:1.5px solid #D7E2F5;border-radius:14px;padding:12px 14px;margin-top:8px;font-weight:700;font-size:14px;}
+.bt-row b{color:#2E6BFF;}
+.bt-go{margin-left:auto;background:#2E6BFF;color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:800;font-size:12.5px;cursor:pointer;}
 .prog-wrap{flex:1;display:flex;flex-direction:column;gap:4px;}
 .prog-label{font-size:12px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;}
 .prog-bar{height:8px;background:#E4E9F5;border-radius:99px;overflow:hidden;}
@@ -337,6 +347,7 @@ h1.title,.i-slam,.i-titleKo,#result h2,#smash .word{font-family:'Gothic A1';font
     <div class="c-sub">동사를 찾고 · 꾸밈을 빼고 · 뼈대로 해석한다</div>
     <div class="live">ARENA IS OPEN — 정확도가 곧 점수다</div>
     <button class="hbtn" id="btnStu">👤 게스트</button>
+    <button class="hbtn" id="btnBattle" style="display:none">⚔️ 도전장</button>
   </div>
   <div class="rankrow" id="rankrow" style="display:none"></div>
   <div class="sgrid" id="sgrid"></div>
@@ -360,6 +371,15 @@ h1.title,.i-slam,.i-titleKo,#result h2,#smash .word{font-family:'Gothic A1';font
 </div>
 
 <!-- STAGE PAGE -->
+<div id="btOv">
+  <div class="bt-box">
+    <div class="bt-h">⚔️ 도전장</div>
+    <div class="bt-t">같은 💎 보물 문장으로 1:1 대결 — 이기면 상대의 배틀점수 30점을 가져온다 (매주 리셋)</div>
+    <div class="bt-sec" id="btPend"></div>
+    <div class="bt-sec"><div class="bt-t">새 도전 — 상대를 고르세요</div><div id="btOpps" class="ubtns" style="margin-top:10px"></div></div>
+    <button class="hbtn" id="btClose" style="margin-top:6px">닫기</button>
+  </div>
+</div>
 <div id="stpage" class="screen">
   <div class="sp-top">
     <button class="btn-back sp-home" id="spBack">← 홈</button>
@@ -427,7 +447,7 @@ const SETS=[
    trans:[{t:"해"},{b:["는"],k:"S"},{t:" 동쪽"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" "},{b:["뜬다"],k:"E",o:["뜬다","떴다","뜰 것이다"],h:"rises → 현재"},{t:"."}]},
   {tokens:["He","lives","with","his","grandparents."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,
    trans:[{t:"그"},{b:["는"],k:"S"},{t:" 조부모님"},{b:["과","이랑","하고"],h:"with → ~'과' 함께"},{t:" 함께 "},{b:["산다"],k:"E",o:["산다","살았다","살 것이다"],h:"lives → 현재"},{t:"."}]},
-  {tokens:["Prices","vary","from","store","to","store."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,5],t:"adv"}],form:1,
+  {tokens:["Prices","vary","from","store","to","store."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,5],t:"adv"}],form:1,gem:1,
    trans:[{t:"가격"},{b:["은"],k:"S"},{t:" 가게"},{b:["마다"],h:"from A to A → ~'마다'"},{t:" "},{b:["다르다"],k:"E",o:["다르다","달랐다","다를 것이다"],h:"vary → 현재"},{t:"."}]},
   {tokens:["We","arrived","at","the","airport","early."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"},{r:[5,5],t:"adv"}],form:1,vb:"arrive — 전치사 없이 쓰는 1형식 동사 (장소는 at/in 부사구로)",
    trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 공항"},{b:["에"],h:"도착 지점 → ~'에'"},{t:" 일찍 도착"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"arrived → 과거"},{t:"."}]},
@@ -441,7 +461,7 @@ const SETS=[
    trans:[{t:"그 사고"},{b:["는"],k:"S"},{t:" 학교 근처"},{b:["에서"],h:"near → ~'에서' (장소)"},{t:" 일어"},{b:["났다"],k:"E",o:["난다","났다","날 것이다"],h:"occurred → 과거"},{t:"."}]},
   {tokens:["This","plant","thrives","in","hot","weather."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"thrive — '번성하다·잘 자라다' 1형식 동사",
    trans:[{t:"이 식물"},{b:["은"],k:"S"},{t:" 더운 날씨"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" 잘 "},{b:["자란다"],k:"E",o:["자란다","자랐다","자랄 것이다"],h:"thrives → 현재"},{t:"."}]},
-  {tokens:["Everything","depends","on","your","choice."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,vb:"depend on — 동사+전치사 한 덩어리 1형식 (~에 달려 있다)",
+  {tokens:["Everything","depends","on","your","choice."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,gem:1,vb:"depend on — 동사+전치사 한 덩어리 1형식 (~에 달려 있다)",
    trans:[{t:"모든 것"},{b:["은"],k:"S"},{t:" 너의 선택"},{b:["에"],h:"depend on → ~'에' 달려 있다",w:{"을":"depend on은 '~에 달려 있다'!","를":"depend on은 '~에 달려 있다'!"}},{t:" 달려 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"depends → 현재"},{t:"."}]},
   {tokens:["The","two","plans","differ","from","each","other."],verb:[3,3],roles:[{r:[0,2],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"differ from — '~와 다르다' 1형식 (3형식 아님!)",
    trans:[{t:"그 두 계획"},{b:["은"],k:"S"},{t:" 서로 "},{b:["다르다"],k:"E",o:["다르다","달랐다","다를 것이다"],h:"differ → 현재"},{t:"."}]}
@@ -464,7 +484,7 @@ const SETS=[
    trans:[{t:"방"},{b:["은"],k:"S"},{t:" 조용한 상태"},{b:["로"],h:"상태'로' 있다"},{t:" 있"},{b:["었다"],k:"E",o:["다","었다","을 것이다"],h:"remained → 과거"},{t:"."}]},
   {tokens:["He","became","a","famous","singer."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"C"}],mods:[],form:2,vb:"become — '~이 되다' 변화 2형식의 대표 동사",
    trans:[{t:"그"},{b:["는"],k:"S"},{t:" 유명한 가수"},{b:["가"],k:"BC"},{t:" "},{b:["되었다"],k:"E",o:["된다","되었다","될 것이다"],h:"became → 과거"},{t:"."}]},
-  {tokens:["The","rumor","proved","false."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,vb:"prove — '~로 판명되다' 판단 2형식 동사 (seem·appear·turn out과 한 묶음)",
+  {tokens:["The","rumor","proved","false."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,gem:1,vb:"prove — '~로 판명되다' 판단 2형식 동사 (seem·appear·turn out과 한 묶음)",
    trans:[{t:"그 소문"},{b:["은"],k:"S"},{t:" 거짓"},{b:["으로"],h:"~'으로' 판명되다"},{t:" 판명"},{b:["되었다"],k:"E",o:["된다","되었다","될 것이다"],h:"proved → 과거"},{t:"."}]},
   {tokens:["The","milk","went","bad","overnight."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[{r:[4,4],t:"adv"}],form:2,vb:"go — 'go+형용사(나쁜 변화)'면 2형식 (go bad 상하다)",
    trans:[{t:"우유"},{b:["는"],k:"S"},{t:" 밤사이에 상"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"went bad → 과거"},{t:"."}]},
@@ -503,7 +523,7 @@ const SETS=[
    trans:[{t:"경찰"},{b:["은"],k:"S"},{t:" 천천히 그 건물"},{b:["에"],h:"approach O → O'에' 다가가다 (전치사 없음!)",w:{"을":"우리말은 '~에 다가가다'!","를":"우리말은 '~에 다가가다'!"}},{t:" "},{b:["다가갔다"],k:"E",o:["다가간다","다가갔다","다가갈 것이다"],h:"approached → 과거"},{t:"."}]},
   {tokens:["She","mentioned","the","plan","briefly."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,vb:"mention — mention about ✕, 바로 목적어! (discuss와 한 묶음)",
    trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 그 계획"},{b:["을"],k:"O"},{t:" 짧게 언급"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"mentioned → 과거"},{t:"."}]},
-  {tokens:["The","rain","prevented","us","from","leaving."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,5],t:"adv"}],form:3,vb:"prevent O from -ing — 'O가 ~하지 못하게 막다' 방해·금지 3형식 공식",
+  {tokens:["The","rain","prevented","us","from","leaving."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,5],t:"adv"}],form:3,gem:1,vb:"prevent O from -ing — 'O가 ~하지 못하게 막다' 방해·금지 3형식 공식",
    trans:[{t:"비"},{b:["는"],k:"S"},{t:" 우리"},{b:["가"],h:"prevent O from -ing → O'가' ~하지 못하게",w:{"를":"'O가 ~하지 못하게 막다' 틀!","을":"'O가 ~하지 못하게 막다' 틀!"}},{t:" 떠나지 못하게 "},{b:["막았다"],k:"E",o:["막는다","막았다","막을 것이다"],h:"prevented → 과거"},{t:"."}]},
   {tokens:["The","school","provides","students","with","free","lunch."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,vb:"provide O with A — 'O에게 A를 제공하다' 제공 3형식 공식 (supply·present도 동일)",
    trans:[{t:"학교"},{b:["는"],k:"S"},{t:" 학생들"},{b:["에게","한테"],h:"provide O with A → O'에게' A를 제공"},{t:" 무료 점심"},{b:["을"],h:"with A → A'를' 제공",w:{"과":"with지만 여기선 '~를 제공하다'!","와":"with지만 여기선 '~를 제공하다'!"}},{t:" "},{b:["제공한다"],k:"E",o:["제공한다","제공했다","제공할 것이다"],h:"provides → 현재"},{t:"."}]}
@@ -534,7 +554,7 @@ const SETS=[
    trans:[{t:"그"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 소금"},{b:["을"],k:"O"},{t:" 건네"},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"handed → 과거"},{t:"."}]},
   {tokens:["My","uncle","got","me","a","concert","ticket."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,vb:"get — 4형식이면 '구해 주다'",
    trans:[{t:"나의 삼촌"},{b:["은"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 콘서트 표"},{b:["를"],k:"O"},{t:" 구해 "},{b:["주셨다"],k:"E",o:["주신다","주셨다","주실 것이다"],h:"got → 과거"},{t:"."}]},
-  {tokens:["She","found","him","a","nice","seat."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO"}],mods:[],form:4,vb:"find — 4형식 '찾아 주다' / 5형식 'O가 ~임을 알다' — 뒤 구조(IO+DO인가, O=C인가)로 구분!",
+  {tokens:["She","found","him","a","nice","seat."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO"}],mods:[],form:4,gem:1,vb:"find — 4형식 '찾아 주다' / 5형식 'O가 ~임을 알다' — 뒤 구조(IO+DO인가, O=C인가)로 구분!",
    trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 그"},{b:["에게","한테"],k:"IO"},{t:" 좋은 자리"},{b:["를"],k:"O"},{t:" 찾아 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"found → 과거"},{t:"."}]}
  ]
 },
@@ -565,7 +585,7 @@ const SETS=[
    trans:[{t:"선생님"},{b:["은"],k:"S"},{t:" 우리"},{b:["가"],h:"allow O to V → O'가' ~하도록",w:{"를":"'O가 ~하도록 허락' 틀!","을":"'O가 ~하도록 허락' 틀!"}},{t:" 휴대폰"},{b:["을"],k:"O"},{t:" 쓰도록 허락"},{b:["하셨다"],k:"E",o:["하신다","하셨다","하실 것이다"],h:"allowed → 과거"},{t:"."}]},
   {tokens:["She","let","me","use","her","laptop."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,vb:"let — 사역동사: let O + 동사원형 (let O to V ✕)",
    trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 내"},{b:["가"],h:"사역 let O V → O'가' ~하게 해 주다",w:{"를":"사역: 'O가 ~하게' 해 주다!","을":"사역: 'O가 ~하게' 해 주다!"}},{t:" 자기 노트북"},{b:["을"],k:"O"},{t:" 쓰게 해 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"let → 과거"},{t:"."}]},
-  {tokens:["I","found","the","book","easy."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,vb:"found the book easy(5형식: 쉽다는 걸 알았다) ≠ found the book easily(3형식: 쉽게 찾았다) — 보어 자리엔 형용사!",
+  {tokens:["I","found","the","book","easy."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,gem:1,vb:"found the book easy(5형식: 쉽다는 걸 알았다) ≠ found the book easily(3형식: 쉽게 찾았다) — 보어 자리엔 형용사!",
    trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그 책"},{b:["이"],h:"find O C → O'이/가' C임을 알다",w:{"을":"'O가 ~임을 알았다' 틀!","를":"'O가 ~임을 알았다' 틀!"}},{t:" 쉽다는 것을 "},{b:["알았다"],k:"E",o:["안다","알았다","알 것이다"],h:"found → 과거"},{t:"."}]}
  ]
 }
@@ -685,7 +705,7 @@ const CLAUSE_SETS=[
   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 지구"},{b:["가"],k:"SP"},{t:" 태양 주위를 돈다는 것"},{b:["을"],k:"O"},{t:" "},{b:["안다"],k:"E",o:["안다","알았다","알 것이다"],h:"knows → 현재"},{t:"."}]},
  {tokens:["I","hope","that","you","will","pass","the","test."],verb:[1,1],sv:[[4,5]],roles:[{r:[0,0],role:"S"},{r:[2,7],role:"O",cl:"n"}],mods:[],form:3,
   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 네"},{b:["가"],k:"SP"},{t:" 시험에 합격하기"},{b:["를"],k:"O"},{t:" "},{b:["바란다"],k:"E",o:["바란다","바랐다","바랄 것이다"],h:"hope → 현재"},{t:"."}]},
- {tokens:["What","he","said","was","true."],verb:[3,3],sv:[[2,2]],roles:[{r:[0,2],role:"S",cl:"n"},{r:[4,4],role:"C"}],mods:[],form:2,
+ {tokens:["What","he","said","was","true."],verb:[3,3],sv:[[2,2]],roles:[{r:[0,2],role:"S",cl:"n"},{r:[4,4],role:"C"}],mods:[],form:2,gem:1,
   trans:[{t:"그"},{b:["가"],k:"SP"},{t:" 말한 것"},{b:["은"],k:"S"},{t:" "},{b:["사실이었다"],k:"E",o:["사실이다","사실이었다","사실일 것이다"],h:"was → 과거"},{t:"."}]}
 ]},
 {id:"c1w",num:"의문사절",name:"[ ] ~인지/~하는지",pattern:"[의문사+S′+V′] 통째로 명사",items:[
@@ -693,7 +713,7 @@ const CLAUSE_SETS=[
   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그녀"},{b:["가"],k:"SP"},{t:" 어디에 사는지 "},{b:["모른다"],k:"E",o:["모른다","몰랐다","모를 것이다"],h:"don't know → 현재"},{t:"."}]},
  {tokens:["Nobody","knows","why","he","left","early."],verb:[1,1],sv:[[4,4]],roles:[{r:[0,0],role:"S"},{r:[2,5],role:"O",cl:"n"}],mods:[],form:3,vb:"[why+S′+V′] 의문사절 = knows의 목적어",
   trans:[{t:"아무도 그"},{b:["가"],k:"SP"},{t:" 왜 일찍 떠났는지 모"},{b:["른다"],k:"E",o:["른다","를 것이다","르곤 했다"],h:"knows → 현재 (nobody knows = 아무도 모른다)"},{t:"."}]},
- {tokens:["What","matters","is","your","effort."],verb:[2,2],sv:[[1,1]],roles:[{r:[0,1],role:"S",cl:"n"},{r:[3,4],role:"C"}],mods:[],form:2,vb:"what절이 주어가 된 2형식 — what = '~하는 것'",
+ {tokens:["What","matters","is","your","effort."],verb:[2,2],sv:[[1,1]],roles:[{r:[0,1],role:"S",cl:"n"},{r:[3,4],role:"C"}],mods:[],form:2,gem:1,vb:"what절이 주어가 된 2형식 — what = '~하는 것'",
   trans:[{t:"중요한 것"},{b:["은"],k:"S"},{t:" 너의 노력"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
  {tokens:["She","asked","me","what","I","wanted."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO",cl:"n"}],mods:[],form:4,vb:"ask — 4형식: IO에게 + [의문사절]을 묻다",
   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 내"},{b:["가"],k:"SP"},{t:" 무엇을 원하는지 "},{b:["물었다"],k:"E",o:["묻는다","물었다","물을 것이다"],h:"asked → 과거"},{t:"."}]},
@@ -703,7 +723,7 @@ const CLAUSE_SETS=[
 {id:"c2",num:"관계대명사절",name:"( ) 명사를 꾸미는 절",pattern:"수식 대상 찾기",items:[
  {tokens:["I","have","a","friend","who","lives","in","Busan."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"부산에 사는",dk:["부산에 살기 때문에","부산에 살 때"]}],form:3,
   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 부산"},{b:["에"],h:"in Busan → 부산'에'"},{t:" 사는 친구"},{b:["가"],h:"have → '~가 있다'",w:{"를":"우리말은 '친구가 있다'!","을":"우리말은 '친구가 있다'!"}},{t:" "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"have → 현재"},{t:"."}]},
- {tokens:["The","cake","which","she","made","was","delicious."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"그녀가 만든",dk:["그녀가 만들 때","그녀가 만들었기 때문에"]}],form:2,
+ {tokens:["The","cake","which","she","made","was","delicious."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"그녀가 만든",dk:["그녀가 만들 때","그녀가 만들었기 때문에"]}],form:2,gem:1,
   trans:[{t:"그녀"},{b:["가"],k:"SP"},{t:" 만든 케이크"},{b:["는"],k:"S"},{t:" "},{b:["맛있었다"],k:"E",o:["맛있다","맛있었다","맛있을 것이다"],h:"was → 과거"},{t:"."}]},
  {tokens:["This","is","the","book","that","I","bought","yesterday."],verb:[1,1],sv:[[6,6]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"내가 어제 산",dk:["내가 어제 샀기 때문에","내가 어제 살 때"]}],form:2,
   trans:[{t:"이것"},{b:["은"],k:"S"},{t:" 내"},{b:["가"],k:"SP"},{t:" 어제 산 책"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
@@ -717,7 +737,7 @@ const CLAUSE_SETS=[
   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 우리"},{b:["가"],k:"SP"},{t:" 경기에서 이긴 날"},{b:["을"],k:"O"},{t:" "},{b:["기억한다"],k:"E",o:["기억한다","기억했다","기억할 것이다"],h:"remember → 현재"},{t:"."}]},
  {tokens:["I","know","the","reason","why","she","was","angry."],verb:[1,1],sv:[[6,6]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"그녀가 화가 난",dk:["그녀가 화가 나서","그녀가 화가 날 때"]}],form:3,vb:"why절 — 이유 명사(the reason)를 꾸미는 형용사절",
   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그녀"},{b:["가"],k:"SP"},{t:" 화가 난 이유"},{b:["를"],k:"O"},{t:" "},{b:["안다"],k:"E",o:["안다","알았다","알 것이다"],h:"know → 현재"},{t:"."}]},
- {tokens:["The","hotel","where","we","stayed","was","clean."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"우리가 묵었던",dk:["우리가 묵을 때","우리가 묵어서"]}],form:2,vb:"주어(The hotel) 바로 뒤에 where절이 끼어든 형태 — V는 절 밖의 was!",
+ {tokens:["The","hotel","where","we","stayed","was","clean."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"우리가 묵었던",dk:["우리가 묵을 때","우리가 묵어서"]}],form:2,gem:1,vb:"주어(The hotel) 바로 뒤에 where절이 끼어든 형태 — V는 절 밖의 was!",
   trans:[{t:"우리"},{b:["가"],k:"SP"},{t:" 묵었던 호텔"},{b:["은"],k:"S"},{t:" "},{b:["깨끗했다"],k:"E",o:["깨끗하다","깨끗했다","깨끗할 것이다"],h:"was → 과거"},{t:"."}]}
 ]},
 {id:"c3",num:"부사절",name:"〈 〉 시간·조건·이유·양보",pattern:"접속사절 괄호",items:[
@@ -727,7 +747,7 @@ const CLAUSE_SETS=[
   trans:[{t:"네"},{b:["가"],k:"SP"},{t:" 이 버튼"},{b:["을"],k:"O"},{t:" 누르면, 문"},{b:["은"],k:"S"},{t:" "},{b:["열릴 것이다"],k:"E",o:["열린다","열렸다","열릴 것이다"],h:"will → 미래 (조건절 press는 현재시제!)"},{t:"."}]},
  {tokens:["Because","he","was","sick,","he","stayed","home","all","day."],verb:[5,5],sv:[[2,2]],roles:[{r:[4,4],role:"S"}],mods:[{r:[0,3],t:"adv",ko:"그가 아팠기 때문에",dk:["그가 아플 때","그가 아프다면"]},{r:[6,6],t:"adv"},{r:[7,8],t:"adv"}],form:1,
   trans:[{t:"그"},{b:["가"],k:"SP"},{t:" 아팠기 때문에, 그"},{b:["는"],k:"S"},{t:" 하루 종일 집에 "},{b:["머물렀다"],k:"E",o:["머문다","머물렀다","머물 것이다"],h:"stayed → 과거"},{t:"."}]},
- {tokens:["Although","the","test","was","hard,","she","got","a","perfect","score."],verb:[6,6],sv:[[3,3]],roles:[{r:[5,5],role:"S"},{r:[7,9],role:"O"}],mods:[{r:[0,4],t:"adv",ko:"시험이 어려웠지만",dk:["시험이 어려웠기 때문에","시험이 어려울 때"]}],form:3,
+ {tokens:["Although","the","test","was","hard,","she","got","a","perfect","score."],verb:[6,6],sv:[[3,3]],roles:[{r:[5,5],role:"S"},{r:[7,9],role:"O"}],mods:[{r:[0,4],t:"adv",ko:"시험이 어려웠지만",dk:["시험이 어려웠기 때문에","시험이 어려울 때"]}],form:3,gem:1,
   trans:[{t:"시험"},{b:["이"],k:"SP"},{t:" 어려웠지만, 그녀"},{b:["는"],k:"S"},{t:" 만점"},{b:["을"],k:"O"},{t:" "},{b:["받았다"],k:"E",o:["받는다","받았다","받을 것이다"],h:"got → 과거"},{t:"."}]}
 ]},
 {id:"c4",num:"도치·There",name:"주어가 뒤로 간 문장",pattern:"실제 어순대로 라벨",items:[
@@ -735,7 +755,7 @@ const CLAUSE_SETS=[
   trans:[{t:"여기 버스"},{b:["가"],h:"도치 문장의 주어(신정보) → 이/가",w:{"는":"도치·There 주어는 이/가!","은":"도치·There 주어는 이/가!"}},{t:" "},{b:["온다"],k:"E",o:["온다","왔다","올 것이다"],h:"comes → 현재"},{t:"."}]},
  {tokens:["There is","a","small","park","near","my","house."],verb:[0,0],roles:[{r:[1,3],role:"S"}],mods:[{r:[4,6],t:"adv",ko:"내 집 근처에",dk:["내 집의","내 집까지"]}],form:1,
   trans:[{t:"내 집 근처에 작은 공원"},{b:["이"],h:"There is S → S'이/가' 있다",w:{"은":"There is S → S가 있다!","는":"There is S → S가 있다!"}},{t:" "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"is → 현재"},{t:"."}]},
- {tokens:["On","the","hill","stands","an","old","tree."],verb:[3,3],roles:[{r:[4,6],role:"S"}],mods:[{r:[0,2],t:"adv",ko:"언덕 위에",dk:["언덕의","언덕을 따라"]}],form:1,
+ {tokens:["On","the","hill","stands","an","old","tree."],verb:[3,3],roles:[{r:[4,6],role:"S"}],mods:[{r:[0,2],t:"adv",ko:"언덕 위에",dk:["언덕의","언덕을 따라"]}],form:1,gem:1,
   trans:[{t:"언덕 위에 오래된 나무"},{b:["가"],h:"도치 주어 → 이/가"},{t:" 서 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"stands → 현재"},{t:"."}]},
  {tokens:["There are","many","stars","in","the","sky."],verb:[0,0],roles:[{r:[1,2],role:"S"}],mods:[{r:[3,5],t:"adv",ko:"하늘에",dk:["하늘의","하늘처럼"]}],form:1,
   trans:[{t:"하늘에 많은 별"},{b:["이"],h:"There are S → S'이/가' 있다"},{t:" "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"are → 현재"},{t:"."}]}
@@ -852,7 +872,7 @@ const sFanfare=()=>{ [523,659,784,1047].forEach((f,i)=>beep(f,.14,"triangle",.16
 
 /* ================= STATE ================= */
 let setIdx=0,qIdx=0,phase="",score=0,combo=0;
-let subjDone=false,coreDone=[],modDone=[],selTok=new Set(),wrongInPhase=0;
+let subjDone=false,coreDone=[],modDone=[],selTok=new Set(),wrongInPhase=0,sWrong=0;
 let nCorrect=0,nWrong=0;
 let blanks=[],activeBlank=-1,sentChips=[],pendingTgt=null;
 const $=id=>document.getElementById(id);
@@ -919,10 +939,117 @@ function renderRank(){
   fetchRank().then(top=>{
     if(!top||!top.length){ box.style.display="none"; return; }
     const M=["🥇","🥈","🥉"];
-    box.innerHTML='<span class="rk-t">🏆 ARENA RANKING</span>'+top.map((x,i)=>
-      `<span class="rk-p${i===0?" gold":""}">${M[i]} <b>${String(x.name).replace(/[<>&"]/g,"")}</b> ${Number(x.total).toLocaleString()}점</span>`).join("");
+    box.innerHTML='<span class="rk-t">🏆 ARENA RANKING</span>'+top.map((x,i)=>{
+      const bt=(x.bt&&x.wk===weekKey())?` · ⚔️${Number(x.bt)}`:"";
+      return `<span class="rk-p${i===0?" gold":""}">${M[i]} <b>${String(x.name).replace(/[<>&"]/g,"")}</b> ${Number(x.total).toLocaleString()}점${bt}</span>`;
+    }).join("");
     box.style.display="";
   });
+}
+/* ===== ⚔️ 도전장 배틀 — 같은 보물 문장 1:1 대결, 주간 배틀점수 ±30 ===== */
+const escB=s=>String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+async function fbGetA(p){ try{ const r=await fetch(FB_URL+"/"+p+".json",{cache:"no-store"}); return r.ok?await r.json():null; }catch(e){ return null; } }
+async function fbPutA(p,d){ try{ await fetch(FB_URL+"/"+p+".json",{method:"PUT",body:JSON.stringify(d)}); }catch(e){} }
+async function fbPostA(p,d){ try{ await fetch(FB_URL+"/"+p+".json",{method:"POST",body:JSON.stringify(d)}); }catch(e){} }
+async function fbDelA(p){ try{ await fetch(FB_URL+"/"+p+".json",{method:"DELETE"}); }catch(e){} }
+function weekKey(){ return Math.floor((Date.now()/864e5+4)/7); }
+function gemPool(){
+  const p=[];
+  [].concat(SETS,CLAUSE_SETS).forEach(s=>s.items.forEach((it,qi)=>{ if(it.gem) p.push({unit:s.id,qi:qi}); }));
+  return p;
+}
+function itemOf(ref){
+  const s=[].concat(SETS,CLAUSE_SETS).find(x=>x.id===ref.unit);
+  return (s&&s.items[ref.qi])||null;
+}
+let BT_PEND={};
+async function refreshBtBadge(){
+  if(!window.EXT_SID) return;
+  const j=await fbGetA("arenaBattle/"+window.EXT_SID);
+  BT_PEND=j||{};
+  const n=Object.keys(BT_PEND).length;
+  const bb=$("btnBattle");
+  if(bb) bb.textContent="⚔️ 도전장"+(n?" ("+n+")":"");
+}
+async function openBattle(){
+  sTap(); $("btOv").classList.add("on");
+  const P=$("btPend"); P.innerHTML='<div class="bt-t">받은 도전</div>';
+  await refreshBtBadge();
+  const keys=Object.keys(BT_PEND).filter(k=>BT_PEND[k]&&BT_PEND[k].fromName);
+  if(!keys.length) P.innerHTML+='<div class="bt-row">아직 받은 도전장이 없다</div>';
+  keys.forEach(k=>{
+    const c=BT_PEND[k];
+    const row=document.createElement("div"); row.className="bt-row";
+    row.innerHTML=`<b>${escB(c.fromName)}</b>의 도전! (정확도 ${Number(c.acc)||0}%)`;
+    const go=document.createElement("button"); go.className="bt-go"; go.textContent="받기 ▶";
+    go.onclick=()=>{ sTap(); $("btOv").classList.remove("on"); acceptBattle(k,c); };
+    row.appendChild(go); P.appendChild(row);
+  });
+  const O=$("btOpps"); O.innerHTML="";
+  const rank=await fbGetA("arenaRank")||{};
+  const opps=Object.keys(rank).filter(sid=>sid!==window.EXT_SID&&rank[sid]&&rank[sid].name);
+  if(!opps.length) O.innerHTML='<div class="bt-t">아직 기록이 있는 상대가 없다 — 친구들이 유닛을 깨면 여기 나타난다</div>';
+  opps.forEach(sid=>{
+    const d=document.createElement("button"); d.className="ubtn";
+    d.innerHTML=escB(rank[sid].name)+`<s>${Number(rank[sid].total||0)}점</s>`;
+    d.onclick=()=>{ sTap(); $("btOv").classList.remove("on"); startChallenge({sid:sid,name:rank[sid].name}); };
+    O.appendChild(d);
+  });
+}
+function startChallenge(opp){
+  const pool=gemPool(); if(!pool.length) return;
+  const ref=pool[Math.floor(Math.random()*pool.length)];
+  const it=itemOf(ref); if(!it) return;
+  beginSet({id:"battle",num:"⚔️ 배틀",name:"도전장 → "+opp.name,battle:{mode:"attack",opp:opp,ref:ref},items:[it]});
+}
+function acceptBattle(key,c){
+  const it=itemOf({unit:c.unit,qi:c.qi});
+  if(!it){ fbDelA("arenaBattle/"+window.EXT_SID+"/"+key); refreshBtBadge(); return; }
+  beginSet({id:"battle",num:"⚔️ 배틀",name:c.fromName+" 의 도전 — 방어전",battle:{mode:"defend",key:key,challenge:c},items:[it]});
+}
+async function adjBt(sid,name,delta){
+  const wkNow=weekKey();
+  const r=await fbGetA("arenaRank/"+sid)||{};
+  let bt=(Number(r.wk)===wkNow?Number(r.bt||0):0)+delta;
+  if(bt<0) bt=0;
+  await fbPutA("arenaRank/"+sid+"/bt",bt);
+  await fbPutA("arenaRank/"+sid+"/wk",wkNow);
+  if(name&&!r.name) await fbPutA("arenaRank/"+sid+"/name",name);
+  return bt;
+}
+async function finishBattle(acc){
+  const B=CURSET.battle;
+  $("btnRetry").style.display="none";
+  $("rStars").textContent="⚔️";
+  $("rScore").textContent=score;
+  $("rAcc").textContent=acc+"%";
+  $("rBest").textContent="—";
+  if(B.mode==="attack"){
+    await fbPostA("arenaBattle/"+B.opp.sid,{fromSid:window.EXT_SID||"",fromName:STU,unit:B.ref.unit,qi:B.ref.qi,acc:acc,score:score,ts:Date.now()});
+    $("rTitle").textContent="⚔️ 도전장 전송 완료!";
+    $("rReward").textContent=B.opp.name+" 학생이 같은 문장을 풀면 승부가 결정된다";
+  }else{
+    const c=B.challenge;
+    await fbDelA("arenaBattle/"+window.EXT_SID+"/"+B.key);
+    const cAcc=Number(c.acc)||0, cSc=Number(c.score)||0;
+    if(acc===cAcc&&score===cSc){
+      $("rTitle").textContent="🤝 무승부!";
+      $("rReward").textContent="점수 이동 없음 — 둘 다 완벽했다";
+    }else if(acc>cAcc||(acc===cAcc&&score>cSc)){
+      const bt=await adjBt(window.EXT_SID,STU,30);
+      await adjBt(c.fromSid,c.fromName,-30);
+      $("rTitle").textContent="🏆 방어 성공!";
+      $("rReward").textContent="⚔️ +30 (내 배틀점수 "+bt+") · "+c.fromName+" −30";
+    }else{
+      await adjBt(c.fromSid,c.fromName,30);
+      await adjBt(window.EXT_SID,STU,-30);
+      $("rTitle").textContent="😤 패배…";
+      $("rReward").textContent="⚔️ −30 · "+c.fromName+"에게 30점을 내주었다. 복수전을 신청하자!";
+    }
+    refreshBtBadge();
+  }
+  show("result"); sFanfare();
+  spawnFrags($("result"),26,50,35,110);
 }
 function saveBest(sid,sc,st){ try{ const b=loadBest(sid); localStorage.setItem("ppg_"+STU+"_"+sid,JSON.stringify({score:Math.max(sc,b.score),stars:Math.max(st,b.stars)})); }catch(e){} }
 function renderHomeOld(){
@@ -1009,6 +1136,11 @@ function renderHome(){
     grid.appendChild(b);
   });
   renderRank();
+  const bb=$("btnBattle");
+  if(bb){
+    if(window.EXT_SID&&STU){ bb.style.display=""; bb.onclick=openBattle; refreshBtBadge(); }
+    else bb.style.display="none";
+  }
 }
 function showStage(ci){
   curStage=ci; const ch=CHAPTERS[ci];
@@ -1103,9 +1235,9 @@ function beginSet(s){
 }
 function startRound(){
   if(CURSET.kind==="prep"){ renderPrepRound(); return; }
-  phase="verb"; subjDone=false; coreDone=[]; modDone=[]; selTok.clear(); wrongInPhase=0;
+  phase="verb"; subjDone=false; coreDone=[]; modDone=[]; selTok.clear(); wrongInPhase=0; sWrong=0;
   blanks=[]; activeBlank=-1; pendingTgt=null;
-  $("progTxt").textContent=(qIdx+1)+" / "+CURSET.items.length;
+  $("progTxt").textContent=(qIdx+1)+" / "+CURSET.items.length+(cur().gem?" · 💎보물":"");
   $("progFill").style.width=(qIdx/CURSET.items.length*100)+"%";
   $("transWrap").classList.remove("on");
   $("ansStructure").classList.remove("on");
@@ -1121,6 +1253,8 @@ function renderSentence(){
     el.appendChild(d);
   });
   if(q.tokens.length>11) el.classList.add("small");
+  el.classList.toggle("gem",!!q.gem);
+  if(q.gem) setTimeout(()=>toast("💎 보물 문장! 한 번도 안 틀리고 깨면 +40","info"),50);
 }
 function tokEls(){ return [...$("sentence").children]; }
 function inRange(i,r){ return i>=r[0]&&i<=r[1]; }
@@ -1422,7 +1556,10 @@ function submitJosa(j,btnEl){
     b.filled=true; b.el.textContent=j; b.el.classList.remove("active"); b.el.classList.add("filled");
     good(12,b.k==="E"?"어미 정답! ⏱️":"조사 정답! ✏️");
     const n=nextUnfilled();
-    if(n<0){ phase="done"; setTimeout(()=>renderPhase(),500); }
+    if(n<0){
+      if(cur().gem&&sWrong===0){ score+=40; toast("💎 보물 노미스 클리어!  +40","good"); sFanfare(); spawnFrags($("stage"),26,50,40,90); updateHUD(); }
+      phase="done"; setTimeout(()=>renderPhase(),500);
+    }
     else setActiveBlank(n);
   }else{
     bad((b.w&&b.w[j])||(b.k==="E"?"시제가 맞나? 영어 동사를 다시 봐!":"조사를 다시 생각해봐!"));
@@ -1490,6 +1627,8 @@ function nextRound(){
 function finishSet(){
   const total=nCorrect+nWrong;
   const acc=total?Math.round(nCorrect/total*100):100;
+  if(CURSET.battle){ finishBattle(acc); return; }
+  $("btnRetry").style.display="";
   const stars=acc>=95?3:acc>=80?2:1;
   saveBest(CURSET.id,score,stars);
   /* 기준학생앱 연동 훅: 결과 레코드를 로그로 쌓고 부모 앱에 전달 */
@@ -1523,7 +1662,7 @@ function good(base,msg){
   updateHUD(); clearHints();
 }
 function bad(msg){
-  combo=0; nWrong++; wrongInPhase++;
+  combo=0; nWrong++; wrongInPhase++; sWrong++;
   score=Math.max(0,score-5); sBad();
   $("sentence").classList.remove("shake"); void $("sentence").offsetWidth; $("sentence").classList.add("shake");
   toast(msg+"  -5","bad"); updateHUD();
@@ -1543,7 +1682,9 @@ function clearHints(){ document.querySelectorAll(".hintpulse").forEach(e=>e.clas
 /* ================= NAV ================= */
 $("btnBack").onclick=()=>{ sTap(); backToMap(); };
 $("btnHome").onclick=()=>{ sTap(); backToMap(); };
-$("btnRetry").onclick=()=>{ sTap(); launchUnit(CURSET.id); };
+$("btnRetry").onclick=()=>{ sTap(); if(CURSET&&CURSET.id==="battle"){ backToMap(); return; } launchUnit(CURSET.id); };
+$("btClose").onclick=()=>{ sTap(); $("btOv").classList.remove("on"); };
+$("btOv").onclick=e=>{ if(e.target===$("btOv")) $("btOv").classList.remove("on"); };
 function renderStu(){
   const g=$("stuGrid"); g.innerHTML="";
   stuList().forEach(n=>{
@@ -1669,6 +1810,7 @@ function endIntro(){
   try{ ext=new URLSearchParams(location.search).get("stu"); }catch(e){}
   if(!ext){ const m=location.hash.match(/^#stu-(.+)$/); if(m) ext=m[1]; }
   if(ext){ setStu(decodeURIComponent(ext)); window.EXT_STU=true; }
+  try{ const s2=new URLSearchParams(location.search).get("sid"); if(s2) window.EXT_SID=decodeURIComponent(s2); }catch(e){}
 }catch(e){} })();
 renderHome();
 playIntro();

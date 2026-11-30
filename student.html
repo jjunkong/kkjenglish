@@ -178,7 +178,7 @@ function openArena(stu){
   requestWake();
   const ov=mks('div','position:fixed;inset:0;z-index:9000;background:#E8EEF9;');
   const fr=document.createElement('iframe');
-  fr.src='/arena.html?stu='+encodeURIComponent(stu.name);
+  fr.src='/arena.html?stu='+encodeURIComponent(stu.name)+'&sid='+encodeURIComponent(stu.id);
   fr.style.cssText='width:100%;height:100%;border:none;display:block;';
   fr.allow='fullscreen';
   ov.appendChild(fr);
