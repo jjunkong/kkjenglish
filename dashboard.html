@@ -374,6 +374,31 @@ table.avg td:first-child{text-align:left;color:var(--ink-3);font-weight:700;}
 #nmodal{display:none;position:fixed;inset:0;z-index:200;background:rgba(11,26,56,.45);align-items:center;justify-content:center;padding:20px;}
 #nmodal.on{display:flex;}
 #nmodal .xbox{max-height:92vh;}
+
+/* 근무시간 */
+#wmodal{display:none;position:fixed;inset:0;z-index:200;background:rgba(11,26,56,.45);align-items:center;justify-content:center;padding:20px;}
+#wmodal.on{display:flex;}
+#wmodal .xbox{max-height:92vh;}
+.wnav{display:flex;align-items:center;gap:8px;margin:14px 0 10px;}
+.wnav b{font-size:15px;font-weight:800;min-width:92px;text-align:center;}
+.wnav .spacer{flex:1;}
+.wnav select{height:32px;border:1.5px solid var(--line);border-radius:9px;padding:0 9px;font-size:12.5px;font-family:inherit;background:var(--card);color:var(--ink);}
+.wsum{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.wsum .wcard{flex:1 1 140px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;}
+.wsum .wcard em{display:block;font-style:normal;font-size:11px;font-weight:700;color:var(--ink-3);margin-bottom:3px;}
+.wsum .wcard b{font-size:17px;font-weight:800;letter-spacing:-.02em;}
+.wsum .wcard i{font-style:normal;font-size:11px;font-weight:700;color:#dc2626;margin-left:6px;}
+.wtab{width:100%;border-collapse:collapse;font-size:12.5px;}
+.wtab th{text-align:left;font-weight:700;color:var(--ink-3);font-size:11px;padding:6px 6px;border-bottom:1.5px solid var(--line);white-space:nowrap;}
+.wtab td{padding:5px 6px;border-bottom:1px solid var(--line);vertical-align:middle;}
+.wtab tr.miss td{background:rgba(220,38,38,.06);}
+.wtab .wd{font-weight:700;white-space:nowrap;}
+.wtab input[type=time]{width:92px;height:28px;border:1.5px solid var(--line);border-radius:7px;padding:0 6px;font-size:12px;font-family:inherit;background:var(--card);color:var(--ink);}
+.wtab .wtot{font-weight:800;white-space:nowrap;}
+.wtab .wwarn{color:#dc2626;font-weight:800;font-size:11px;white-space:nowrap;}
+.wtab .wx{border:1px solid var(--line);background:var(--card);color:var(--ink-3);border-radius:7px;width:26px;height:26px;cursor:pointer;font-weight:800;font-size:11px;}
+.wtab .wadd{border:1px dashed var(--line);background:none;color:var(--brand);border-radius:7px;height:26px;padding:0 9px;cursor:pointer;font-weight:700;font-size:11px;font-family:inherit;}
+.wses{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
 .xbox{background:var(--card);border-radius:18px;padding:24px;width:560px;max-width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 24px 60px rgba(11,26,56,.3);}
 .xbox h3{font-size:19px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px;}
 .xdesc{font-size:12.5px;color:var(--ink-2);line-height:1.7;margin-bottom:14px;}
@@ -441,6 +466,7 @@ table.xtb tr.bad td{color:var(--no);background:var(--no-w);}
     <button class="ghost" id="stubtn">학생 정보 업로드</button>
     <button class="ghost" id="ntcbtn" title="수업자료로 학부모 공지 초안 만들기">공지 만들기</button>
     <button class="ghost" id="extbtn" title="외부 성적 연동 설정">연동</button>
+    <button class="ghost" id="wkbtn" title="학습리더 출퇴근 기록">근무시간</button>
     <button class="ghost" id="toadmin">원장방</button>
   </div>
   <div class="cols">
@@ -475,6 +501,24 @@ table.xtb tr.bad td{color:var(--no);background:var(--no-w);}
     <div class="xfoot">
       <button class="ghost" id="sclose">닫기</button>
       <button class="xgo" id="sgo" disabled>반영하기</button>
+    </div>
+  </div>
+</div>
+
+<div id="wmodal">
+  <div class="xbox wide">
+    <h3>학습리더 근무시간</h3>
+    <p class="xdesc">학습리더 앱에서 찍은 출퇴근 도장입니다. 시간을 직접 고치거나 지울 수 있습니다.</p>
+    <div class="wnav">
+      <button class="ghost" id="wprev">‹</button>
+      <b id="wmon"></b>
+      <button class="ghost" id="wnext">›</button>
+      <div class="spacer"></div>
+      <select id="wwho"></select>
+    </div>
+    <div id="wbody"></div>
+    <div class="xfoot">
+      <button class="ghost" id="wclose">닫기</button>
     </div>
   </div>
 </div>
@@ -1660,6 +1704,124 @@ async function docxText(buf){
     .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&apos;/g,"'")
     .replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
 }
+
+/* ───────── 학습리더 근무시간 ───────── */
+// leaderAttendance/{리더id}/{YYYY_MM_DD} = {ses:[{i:'18:00',o:'22:10'}], name}
+const WRK={mon:'',who:'',data:{},busy:false};
+const wkNorm=v=>{
+  const o=(v&&typeof v==='object')?v:{};
+  let ses=Array.isArray(o.ses)?o.ses:[];
+  if(!ses.length&&(o.in||o.out))ses=[{i:o.in||'',o:o.out||''}];
+  return ses.map(x=>({i:String((x&&x.i)||''),o:String((x&&x.o)||'')})).filter(x=>x.i||x.o);
+};
+const wkMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?Number(m[1])*60+Number(m[2]):null;};
+const wkSum=ses=>(ses||[]).reduce((a,x)=>{const i=wkMin(x.i),o=wkMin(x.o);return a+((i!=null&&o!=null&&o>=i)?(o-i):0);},0);
+const wkHm=m=>!m?'0분':(m<60?`${m}분`:(m%60?`${Math.floor(m/60)}시간 ${m%60}분`:`${Math.floor(m/60)}시간`));
+const wkMiss=ses=>(ses||[]).some(x=>x.i&&!x.o);
+const wkDows=['일','월','화','수','목','금','토'];
+
+async function wkLoad(){
+  const id=WRK.who;
+  WRK.data={};
+  if(!id)return;
+  const all=await fbGet(`leaderAttendance/${id}`);
+  Object.keys(all||{}).forEach(k=>{
+    const d=String(k).replace(/_/g,'-');
+    const ss=wkNorm(all[k]);
+    if(ss.length)WRK.data[d]=ss;
+  });
+}
+async function wkSaveDay(date,ses){
+  const id=WRK.who;if(!id)return false;
+  const ld=S.leaders.find(x=>String(x.id)===String(id));
+  const clean=(ses||[]).filter(x=>x.i||x.o);
+  const ok=await fbSet(`leaderAttendance/${id}/${String(date).replace(/-/g,'_')}`,
+                       clean.length?{ses:clean,name:ld?ld.name:'',at:Date.now()}:null);
+  if(!ok)alert('저장하지 못했습니다.\n\nFirebase 규칙에서 leaderAttendance 쓰기가 허용되어 있는지 확인해 주세요.');
+  return ok;
+}
+
+function wkPaint(){
+  const box=$('wbody');box.innerHTML='';
+  $('wmon').textContent=WRK.mon?`${WRK.mon.slice(0,4)}년 ${Number(WRK.mon.slice(5,7))}월`:'';
+  if(!WRK.who){box.appendChild(el('div','load','학습리더를 선택해 주세요.'));return;}
+
+  const days=Object.keys(WRK.data).filter(d=>d.slice(0,7)===WRK.mon).sort();
+  // 요약
+  let tot=0,miss=0,work=0;
+  days.forEach(d=>{const m=wkSum(WRK.data[d]);tot+=m;if(m>0)work++;if(wkMiss(WRK.data[d]))miss++;});
+  const sum=el('div','wsum');
+  const card=(lab,val,warn)=>{const c=el('div','wcard');c.appendChild(el('em','',lab));
+    const b=el('b','',val);if(warn)b.appendChild(el('i','',warn));c.appendChild(b);return c;};
+  sum.appendChild(card('이 달 근무시간',wkHm(tot)));
+  sum.appendChild(card('근무일',`${work}일`));
+  sum.appendChild(card('퇴근 누락',`${miss}일`,miss?'확인 필요':''));
+  box.appendChild(sum);
+
+  if(!days.length){box.appendChild(el('div','load','이 달에는 기록이 없습니다.'));return;}
+
+  const tb=el('table','wtab');
+  const hd=el('tr');['날짜','출근 / 퇴근','합계',''].forEach(t=>hd.appendChild(el('th','',t)));
+  tb.appendChild(hd);
+  days.forEach(d=>{
+    const ses=WRK.data[d];
+    const bad=wkMiss(ses);
+    const tr=el('tr',bad?'miss':'');
+    const dt=new Date(d+'T00:00:00');
+    tr.appendChild(el('td','wd',`${Number(d.slice(5,7))}/${Number(d.slice(8,10))} (${wkDows[dt.getDay()]})`));
+
+    const cell=el('td');
+    const wrap=el('div','wses');
+    ses.forEach((x,idx)=>{
+      const mk=(key)=>{
+        const ip=document.createElement('input');ip.type='time';ip.value=x[key]||'';
+        ip.onchange=async()=>{x[key]=ip.value;await wkSaveDay(d,ses);wkPaint();};
+        return ip;
+      };
+      wrap.appendChild(mk('i'));
+      wrap.appendChild(el('span','','~'));
+      wrap.appendChild(mk('o'));
+      const del=el('button','wx','✕');
+      del.title='이 기록 지우기';
+      del.onclick=async()=>{ses.splice(idx,1);await wkSaveDay(d,ses);if(!ses.length)delete WRK.data[d];wkPaint();};
+      wrap.appendChild(del);
+      if(idx<ses.length-1)wrap.appendChild(el('span','',' '));
+    });
+    const add=el('button','wadd','+ 추가');
+    add.onclick=async()=>{ses.push({i:'',o:''});wkPaint();};
+    wrap.appendChild(add);
+    cell.appendChild(wrap);
+    tr.appendChild(cell);
+
+    tr.appendChild(el('td','wtot',wkHm(wkSum(ses))));
+    tr.appendChild(el('td','wwarn',bad?'퇴근 누락':''));
+    tb.appendChild(tr);
+  });
+  box.appendChild(tb);
+}
+
+function wkShift(n){
+  const y=Number(WRK.mon.slice(0,4)),m=Number(WRK.mon.slice(5,7))-1;
+  const d=new Date(y,m+n,1);
+  WRK.mon=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  wkPaint();
+}
+
+$('wkbtn').onclick=async()=>{
+  const sel=$('wwho');sel.innerHTML='';
+  (S.leaders||[]).forEach(l=>{const o=document.createElement('option');o.value=l.id;o.textContent=l.name;sel.appendChild(o);});
+  if(!WRK.who&&S.leaders&&S.leaders.length)WRK.who=String(S.leaders[0].id);
+  sel.value=WRK.who;
+  WRK.mon=S.date.slice(0,7);
+  $('wmodal').classList.add('on');
+  $('wbody').innerHTML='<div class="load">불러오는 중…</div>';
+  await wkLoad();wkPaint();
+};
+$('wwho').onchange=async e=>{WRK.who=e.target.value;$('wbody').innerHTML='<div class="load">불러오는 중…</div>';await wkLoad();wkPaint();};
+$('wprev').onclick=()=>wkShift(-1);
+$('wnext').onclick=()=>wkShift(1);
+$('wclose').onclick=()=>$('wmodal').classList.remove('on');
+$('wmodal').onclick=e=>{if(e.target===$('wmodal'))$('wmodal').classList.remove('on');};
 
 $('ntcbtn').onclick=()=>{
   const sel=$('ncls'); sel.innerHTML='';
