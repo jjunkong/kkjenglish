@@ -5,15 +5,10 @@
 //   ANTHROPIC_API_KEY : console.anthropic.com 에서 발급한 키 (sk-ant-...)
 //   ANTHROPIC_MODEL   : (선택) 기본값 claude-haiku-5-5
 
-const FB = 'https://kkjenglish-a831d-default-rtdb.firebaseio.com';
-
+// 원장 비밀번호는 Vercel 환경변수(ADMIN_PW)에만 있습니다. DB에서 읽지 않습니다.
 async function adminPw() {
-  try {
-    const r = await fetch(`${FB}/pw.json`);
-    if (!r.ok) return null;
-    const v = await r.json();
-    return v == null ? null : String(v).trim();
-  } catch (e) { return null; }
+  const v = (process.env.ADMIN_PW || '').trim();
+  return v || null;
 }
 
 const SYS = `당신은 김기준영어학원 원장을 대신해 학부모에게 보내는 '오늘 수업 공지'를 쓰는 조수입니다.
