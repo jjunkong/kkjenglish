@@ -385,7 +385,8 @@ const saveStu=async()=>{
   STU_GONE.length=0;
   return ok;
 };
-const savePw=async pw=>{const v=String(pw==null?'':pw).trim();MEM.pw=v;Q.pw=v;PW_READY=true;await fbSet('pw',v);};
+// 비밀번호는 Vercel 환경변수(ADMIN_PW)에 있습니다. 앱에서는 바꿀 수 없습니다.
+const savePw=async()=>{alert('비밀번호는 이제 앱에서 바꿀 수 없습니다.\n\nVercel → kkjenglish → Settings → Environment Variables →\nADMIN_PW 값을 고친 뒤 Redeploy 하시면 됩니다.');return false;};
 const saveVideos=async()=>{
   MEM.videos=Q.videos;
   const ok=await fbSet('videos',Q.videos);
@@ -450,16 +451,22 @@ const stuDisplayName=stu=>{
 const SKEY='kkj_admin_auth';
 const sesSave=keep=>{try{
   sessionStorage.setItem(SKEY,'1');
-  if(keep)localStorage.setItem(SKEY,JSON.stringify({exp:Date.now()+7*864e5}));
+  sessionStorage.setItem(SKEY+'_p',String(Q.pw||''));
+  if(keep)localStorage.setItem(SKEY,JSON.stringify({exp:Date.now()+7*864e5,p:String(Q.pw||'')}));
   else localStorage.removeItem(SKEY);
 }catch(e){}};
 const sesLoad=()=>{try{
-  if(sessionStorage.getItem(SKEY)==='1')return true;
+  if(sessionStorage.getItem(SKEY)==='1'){
+    const p=sessionStorage.getItem(SKEY+'_p');if(p){MEM.pw=p;Q.pw=p;}
+    return true;
+  }
   const r=JSON.parse(localStorage.getItem(SKEY)||'null');
-  if(r&&r.exp&&Date.now()<r.exp){sessionStorage.setItem(SKEY,'1');return true;}
+  if(r&&r.exp&&Date.now()<r.exp){sessionStorage.setItem(SKEY,'1');
+    if(r.p){MEM.pw=r.p;Q.pw=r.p;sessionStorage.setItem(SKEY+'_p',r.p);}
+    return true;}
   localStorage.removeItem(SKEY);return false;
 }catch(e){return false;}};
-const sesClear=()=>{try{sessionStorage.removeItem(SKEY);localStorage.removeItem(SKEY);}catch(e){}};
+const sesClear=()=>{try{sessionStorage.removeItem(SKEY);sessionStorage.removeItem(SKEY+'_p');localStorage.removeItem(SKEY);}catch(e){}};
 const gid=id=>document.getElementById(id);
 const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e;};
 const mks=(tag,css,html)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(html!==undefined)e.innerHTML=html;return e;};
@@ -824,18 +831,14 @@ function loginScreen(){
   const btn=document.createElement('button');
   btn.textContent='Enter';
   btn.style.cssText=`display:block;width:100%;height:46px;border-radius:50px;background:linear-gradient(180deg,#5b9ef8,#2060e8 70%,#1a4fd6);border:none;box-shadow:0 4px 0 #1440a0,inset 0 1px 0 rgba(255,255,255,0.3);font-size:16px;color:#fff;cursor:pointer;font-family:${CF};font-weight:700;box-sizing:border-box;`;
-  btn.onclick=()=>{
-    if(!PW_READY){
-      errMsg.textContent='정보를 불러오는 중입니다. 잠시만요…';
-      btn.disabled=true;
-      loadPw(3).then(ok=>{
-        btn.disabled=false;
-        if(!ok){errMsg.textContent='서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.';return;}
-        errMsg.textContent='';btn.onclick();
-      });
-      return;
-    }
-    if(pwMatch(pwInp.value)){PW_FAIL=0;sesSave(true);Q.scr='aList';Q.err='';render();}
+  btn.onclick=async()=>{
+    if(btn.disabled)return;
+    btn.disabled=true;errMsg.textContent='확인 중…';
+    let ok=false;
+    try{ok=await pwCheck(pwInp.value);}
+    catch(e){btn.disabled=false;errMsg.textContent=String(e.message||e);return;}
+    btn.disabled=false;
+    if(ok){PW_FAIL=0;sesSave(true);Q.scr='aList';Q.err='';render();}
     else{PW_FAIL++;
       errMsg.textContent=PW_FAIL>=2?('맞지 않습니다 · '+pwHint()):'비밀번호가 맞지 않습니다.';pwInp.style.borderColor='#f87171';setTimeout(()=>{pwInp.style.borderColor='rgba(180,200,255,0.7)';errMsg.textContent='';pwInp.value='';pwInp.focus();},1500);}
   };
@@ -860,18 +863,17 @@ function aLogin(){
   keepRow.appendChild(keepCb);
   keepRow.appendChild(mks('div','font-size:12px;color:#888;','로그인 유지 (이 기기에서)'));
   c.appendChild(keepRow);
-  const doL=()=>{
+  let busy=false;
+  const doL=async()=>{
     const errEl=document.getElementById('a-err');
     const say=(t,cls)=>{if(errEl)errEl.innerHTML=`<div class="${cls||'err'}">${t}</div>`;};
-    if(!PW_READY){
-      say('정보를 불러오는 중입니다. 잠시만요…','');
-      loadPw(3).then(ok=>{
-        if(!ok){say('서버에 연결하지 못했습니다. 네트워크를 확인해 주세요.');return;}
-        if(errEl)errEl.innerHTML='';doL();
-      });
-      return;
-    }
-    if(pwMatch(pi.value)){
+    if(busy)return;
+    busy=true;say('확인 중…','');
+    let ok=false;
+    try{ok=await pwCheck(pi.value);}
+    catch(e){busy=false;say(String(e.message||e));return;}
+    busy=false;
+    if(ok){
       PW_FAIL=0;sesSave(keepCb.checked);
       Q.scr='aList';Q.err='';render();
     }else{
@@ -1852,14 +1854,7 @@ async function aSettings(){
   if(Q.err)c.appendChild(mk('div','err',Q.err));
   const pmsg=mks('div','');c.appendChild(pmsg);
   const pbtn=mk('button','btn-primary','비밀번호 변경');
-  pbtn.onclick=async()=>{
-    if(p1.value!==Q.pw){Q.err='현재 비밀번호가 맞지 않습니다.';render();return;}
-    if(!p2.value){Q.err='새 비밀번호를 입력하세요.';render();return;}
-    if(p2.value!==p3.value){Q.err='새 비밀번호가 일치하지 않습니다.';render();return;}
-    await savePw(p2.value);Q.err='';
-    pmsg.innerHTML='<div class="ok-msg">✓ 비밀번호가 변경되었습니다!</div>';
-    setTimeout(()=>{Q.scr='aList';render();},1000);
-  };c.appendChild(pbtn);
+  pbtn.onclick=async()=>{await savePw();};c.appendChild(pbtn);
 
   // 학습리더 비밀번호 설정
   const ldrPwCard=mk('div','card');ldrPwCard.style.marginTop='12px';w2.appendChild(ldrPwCard);
@@ -2419,23 +2414,27 @@ async function noticeWrite(){
 
 // 학습리더 로그인
 
-let PW_READY=false;
+let PW_READY=true;   // 비밀번호를 미리 받아올 필요가 없어졌습니다
 let PW_FAIL=0;
 // 타입/공백 차이를 흡수한 비교 (숫자로 저장된 경우 등)
 const pwNorm=v=>String(v==null?'':v).trim();
-const pwMatch=input=>pwNorm(input)===pwNorm(Q.pw);
+// 비밀번호 확인은 서버(/api/login)가 합니다. 값은 브라우저로 내려오지 않습니다.
+const pwCheck=async input=>{
+  const v=pwNorm(input);
+  if(!v)return false;
+  try{
+    const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw:v})});
+    if(r.status===401)return false;
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||('확인 실패 ('+r.status+')'));}
+    const j=await r.json();
+    if(!j.ok)return false;
+    MEM.pw=v;Q.pw=v;   // 문자·공지 API에 보낼 값
+    return true;
+  }catch(e){throw e;}
+};
 // 무엇이 저장돼 있는지 확인 (값은 노출하지 않음)
-const pwHint=()=>{
-  const v=Q.pw;
-  return `불러옴: ${PW_READY?'예':'아니오'} / 형식: ${typeof v} / 길이: ${pwNorm(v).length}`;
-};
-const loadPw=async(tries=3)=>{
-  for(let i=0;i<tries;i++){
-    try{const pw=await fbGet('pw');if(pw!=null&&pw!==''){const v=String(pw).trim();MEM.pw=v;Q.pw=v;PW_READY=true;return true;}}catch(e){}
-    await new Promise(r=>setTimeout(r,600));
-  }
-  return false;
-};
+const pwHint=()=>'비밀번호는 Vercel 환경변수 ADMIN_PW 에 있습니다.';
+const loadPw=async()=>{PW_READY=true;return true;};   // 더 이상 DB에서 읽지 않습니다
 const initData=async()=>{
   await loadPw();   // 비밀번호부터 확보
   // 학생 명단은 실패하면 재시도하고, 성공했을 때만 저장을 허용합니다.
