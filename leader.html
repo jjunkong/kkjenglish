@@ -239,84 +239,6 @@ function loginScreen(){
   bg.appendChild(card);
 }
 
-// ── 출퇴근 도장 ─────────────────────────────
-// leaderAttendance/{리더id}/{YYYY_MM_DD} = {ses:[{i:'18:00',o:'22:10'}], name}
-const wkKey=d=>String(d).replace(/-/g,'_');
-const wkPath=()=>`leaderAttendance/${Q.lLeader.id}/${wkKey(TODAY)}`;
-const wkNorm=v=>{
-  const o=(v&&typeof v==='object')?v:{};
-  let ses=Array.isArray(o.ses)?o.ses:[];
-  if(!ses.length&&(o.in||o.out))ses=[{i:o.in||'',o:o.out||''}];   // 옛 형태도 읽습니다
-  return ses.map(x=>({i:String((x&&x.i)||''),o:String((x&&x.o)||'')})).filter(x=>x.i||x.o);
-};
-const wkNow=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
-const wkMin=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?Number(m[1])*60+Number(m[2]):null;};
-const wkSum=ses=>(ses||[]).reduce((a,x)=>{const i=wkMin(x.i),o=wkMin(x.o);return a+((i!=null&&o!=null&&o>=i)?(o-i):0);},0);
-const wkHm=m=>m<60?`${m}분`:(m%60?`${Math.floor(m/60)}시간 ${m%60}분`:`${Math.floor(m/60)}시간`);
-
-let WK=null;          // 오늘 세션
-let WKundo=null;      // {type:'in'|'out'} — 몇 초간 취소 가능
-let WKtimer=null;
-let WKbusy=false;
-
-async function paintStamp(box){
-  box.innerHTML='';
-  if(WK===null){
-    box.appendChild(mks('div',`font-size:11px;color:#8A97B4;font-weight:600;font-family:${CF};`,'출퇴근 기록 불러오는 중…'));
-    WK=wkNorm(await fbGet(wkPath()));
-  }
-  box.innerHTML='';
-  const open=WK.length&&!WK[WK.length-1].o;   // 출근만 찍힌 상태
-  const row=mks('div','display:flex;gap:7px;align-items:center;flex-wrap:wrap;');
-
-  const b=mks('button','',WKbusy?'기록 중…':(open?'🔴 퇴근 도장':'🟢 출근 도장'));
-  b.style.cssText=`flex:none;height:34px;padding:0 15px;border-radius:50px;border:none;cursor:pointer;font-size:12.5px;font-weight:800;color:#fff;font-family:${CF};`
-    +(open?'background:linear-gradient(180deg,#f87171,#dc2626 70%,#b91c1c);box-shadow:0 3px 0 #991b1b;'
-          :'background:linear-gradient(180deg,#4ade80,#16a34a 70%,#15803d);box-shadow:0 3px 0 #14532d;');
-  b.disabled=WKbusy;
-  b.onclick=async()=>{
-    if(WKbusy)return;
-    WKbusy=true;paintStamp(box);
-    const t=wkNow();
-    if(open)WK[WK.length-1].o=t; else WK.push({i:t,o:''});
-    const ok=await fbSet(wkPath(),WK.length?{ses:WK,name:Q.lLeader.name,at:Date.now()}:null);
-    WKbusy=false;
-    if(!ok){
-      if(open)WK[WK.length-1].o=''; else WK.pop();
-      alert('기록에 실패했습니다.\n\n인터넷 연결을 확인한 뒤 다시 눌러 주세요.\n(계속 실패하면 원장님께 Firebase 규칙에 leaderAttendance 쓰기 허용을 요청해 주세요)');
-      paintStamp(box);return;
-    }
-    WKundo={type:open?'out':'in'};
-    if(WKtimer)clearTimeout(WKtimer);
-    WKtimer=setTimeout(()=>{WKundo=null;paintStamp(box);},8000);
-    paintStamp(box);
-  };
-  row.appendChild(b);
-
-  // 오늘 상태
-  const last=WK[WK.length-1];
-  let txt='오늘 기록 없음';
-  if(last){
-    const done=wkSum(WK);
-    txt=open?`${last.i} 출근 · 근무 중`
-            :`${WK.map(x=>`${x.i}~${x.o}`).join(', ')} · ${wkHm(done)}`;
-  }
-  row.appendChild(mks('div',`flex:1 1 120px;min-width:0;font-size:11.5px;font-weight:700;color:${open?'#16a34a':'#5A6A8C'};line-height:1.35;font-family:${CF};`,txt));
-
-  if(WKundo){
-    const u=mks('button','','취소');
-    u.style.cssText=`flex:none;height:30px;padding:0 12px;border-radius:50px;border:1.5px solid rgba(180,200,255,0.7);background:rgba(255,255,255,0.8);color:#5A6A8C;font-size:11.5px;font-weight:700;cursor:pointer;font-family:${CF};`;
-    u.onclick=async()=>{
-      if(WKundo.type==='out')WK[WK.length-1].o=''; else WK.pop();
-      WKundo=null;if(WKtimer)clearTimeout(WKtimer);
-      await fbSet(wkPath(),WK.length?{ses:WK,name:Q.lLeader.name,at:Date.now()}:null);
-      paintStamp(box);
-    };
-    row.appendChild(u);
-  }
-  box.appendChild(row);
-}
-
 // ── 메인 화면 (학습리더) ─────────────────────
 async function mainScreen(){
   const w=mks('div','min-height:100vh;background:linear-gradient(145deg,#a8c8f8 0%,#90b0f0 50%,#b0a8f0 100%);padding:14px;');
@@ -334,10 +256,6 @@ async function mainScreen(){
   loBtn.onclick=()=>{sesClear();Q.lLeader=null;Q._lClass='';Q._lScores=null;Q.scr='login';render();};
   nameRow.appendChild(nameEl);nameRow.appendChild(loBtn);topCard.appendChild(nameRow);
 
-  // ── 출퇴근 도장 ───────────────────────────
-  const wkBox=mks('div','margin-bottom:10px;');
-  topCard.appendChild(wkBox);
-  paintStamp(wkBox);
 
   // 반 선택 + 날짜 + Enter
   const selRow=mks('div','display:flex;gap:8px;align-items:center;flex-wrap:wrap;');
