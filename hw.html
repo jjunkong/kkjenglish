@@ -1868,9 +1868,77 @@ function endIntro(){
 }catch(e){} })();
 
 /* ================= 숙제(HW) 모드 — 주간 링크 전용 ================= */
+/* ===== LAST SPURT 교재 문장팩 — Ch2 전치사 (숙제 전용) ===== */
+const LS_SETS=[
+{id:"ls1",num:"교재 5회차",name:"전치사 핵심 10 — 문장 속에서",pattern:"( )냐 〈 〉냐 + 조사",items:[
+ {tokens:["One","of","my","friends","lives","in","Busan."],verb:[4,4],roles:[{r:[0,0],role:"S"}],mods:[{r:[1,3],t:"adj",tgt:[0,0],ko:"내 친구들 중의",dk:["내 친구들에서","내 친구들에게"]},{r:[5,6],t:"adv"}],form:1,vb:"live — '살다' 1형식 (존재 유형)",
+  trans:[{t:"내 친구들 중 한 명"},{b:["은"],k:"S"},{t:" 부산"},{b:["에"],h:"전치사 in → 조사 '에'"},{t:" "},{b:["산다"],k:"E",o:["산다","살았다","살 것이다"],h:"lives → 현재"},{t:"."}]},
+ {tokens:["The","idea","of","living","alone","scares","me."],verb:[5,5],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"O"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"혼자 사는",dk:["혼자 살기 위해","혼자 살아서"]}],form:3,vb:"scare — 'O를 겁나게 하다' 3형식",
+  trans:[{t:"혼자 사는 생각"},{b:["은"],k:"S"},{t:" 나"},{b:["를"],k:"O"},{t:" 겁나게 "},{b:["한다"],k:"E",o:["한다","했다","할 것이다"],h:"scares → 현재"},{t:"."}]},
+ {tokens:["The","people","in","this","town","are","very","kind."],verb:[5,5],roles:[{r:[0,1],role:"S"},{r:[6,7],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"이 마을에 있는",dk:["이 마을에서","이 마을로"]}],form:2,vb:"be — 'C하다' 2형식",
+  trans:[{t:"이 마을에 있는 사람들"},{b:["은"],k:"S"},{t:" 매우 "},{b:["친절하다"],k:"E",o:["친절하다","친절했다","친절할 것이다"],h:"are → 현재"},{t:"."}]},
+ {tokens:["The","movie","starts","in","ten","minutes."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"start — '시작하다' 1형식",
+  trans:[{t:"영화"},{b:["는"],k:"S"},{t:" 10분 "},{b:["후에"],h:"in + 시간 → '~ 후에'",w:{"에":"시간 앞의 in은 '~ 후에'!","에서":"시간 앞의 in은 '~ 후에'!"}},{t:" "},{b:["시작한다"],k:"E",o:["시작한다","시작했다","시작할 것이다"],h:"starts → 현재"},{t:"."}]},
+ {tokens:["This","is","a","gift","for","you."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[{r:[4,5],t:"adj",tgt:[2,3],ko:"너를 위한",dk:["너를 위해","너와 함께"]}],form:2,vb:"be — 'C이다' 2형식",
+  trans:[{t:"이것"},{b:["은"],k:"S"},{t:" 너를 위한 선물"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["This","town","is","famous","for","its","food."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[{r:[4,6],t:"adv"}],form:2,vb:"famous for — '~으로 유명하다' (for = 이유)",
+  trans:[{t:"이 마을"},{b:["은"],k:"S"},{t:" 음식"},{b:["으로"],h:"famous for → ~'으로' 유명",w:{"을":"이유의 for는 '~으로'!","를":"이유의 for는 '~으로'!"}},{t:" "},{b:["유명하다"],k:"E",o:["유명하다","유명했다","유명할 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["We","walked","to","the","station."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,vb:"walk — '걷다' 1형식 (왕래발착)",
+  trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 역"},{b:["으로","까지","에"],h:"to → ~'으로/까지'"},{t:" "},{b:["걸어갔다"],k:"E",o:["걸어간다","걸어갔다","걸어갈 것이다"],h:"walked → 과거"},{t:"."}]},
+ {tokens:["She","gave","her","old","bike","to","me."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[{r:[5,6],t:"adv"}],form:3,vb:"give A to B — 3형식 전환형 (4형식 give B A와 비교!)",
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],h:"to me → 나'에게'"},{t:" 낡은 자전거"},{b:["를"],k:"O"},{t:" "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"gave → 과거"},{t:"."}]},
+ {tokens:["I","want","a","house","with","a","big","garden."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"큰 정원이 있는",dk:["큰 정원과 함께","큰 정원으로"]}],form:3,vb:"want — 'O를 원하다' 3형식 (want O to V 5형식과 구별)",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 큰 정원이 있는 집"},{b:["을"],k:"O"},{t:" "},{b:["원한다"],k:"E",o:["원한다","원했다","원할 것이다"],h:"want → 현재"},{t:"."}]},
+ {tokens:["I","read","a","book","on","history."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,5],t:"adj",tgt:[2,3],ko:"역사에 관한",dk:["역사 위에","역사에서"]}],form:3,vb:"on — 주제의 on: '~에 관한' ( ) 형용사구",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 역사에 관한 책"},{b:["을"],k:"O"},{t:" "},{b:["읽었다"],k:"E",o:["읽는다","읽었다","읽을 것이다"],h:"read(과거형) → 과거"},{t:"."}]},
+ {tokens:["Everyone","was","surprised","at","the","news."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[{r:[3,5],t:"adv"}],form:2,vb:"surprised at — '~에 놀란' (at = 반응)",
+  trans:[{t:"모두"},{b:["는","가"],k:"S"},{t:" 그 소식"},{b:["에"],h:"at → ~'에' (반응)",w:{"을":"반응의 at은 '~에'!","를":"반응의 at은 '~에'!"}},{t:" "},{b:["놀랐다"],k:"E",o:["놀란다","놀랐다","놀랄 것이다"],h:"was surprised → 과거"},{t:"."}]},
+ {tokens:["The","man","at","the","door","is","my","uncle."],verb:[5,5],roles:[{r:[0,1],role:"S"},{r:[6,7],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"문에 있는",dk:["문에서","문으로"]}],form:2,vb:"at — 지점의 at: 명사를 꾸미면 '~에 있는' ( )",
+  trans:[{t:"문에 있는 남자"},{b:["는"],k:"S"},{t:" 나의 삼촌"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["A","student","from","Japan","joined","our","class."],verb:[4,4],roles:[{r:[0,1],role:"S"},{r:[5,6],role:"O"}],mods:[{r:[2,3],t:"adj",tgt:[0,1],ko:"일본에서 온",dk:["일본에서","일본으로"]}],form:3,vb:"join — 전치사 없이 바로 O! 'O에 합류하다' 3형식",
+  trans:[{t:"일본에서 온 학생"},{b:["이","은"],k:"S"},{t:" 우리 반"},{b:["에"],h:"join O → O'에' 합류 (전치사 없음!)",w:{"을":"우리말은 '~에 합류하다'!","를":"우리말은 '~에 합류하다'!"}},{t:" 합류"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"joined → 과거"},{t:"."}]},
+ {tokens:["She","works","as","a","nurse."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,vb:"work — '일하다' 1형식 · as = 자격 '~로서'",
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 간호사"},{b:["로서","로"],h:"as → ~'로서' (자격)"},{t:" "},{b:["일한다"],k:"E",o:["일한다","일했다","일할 것이다"],h:"works → 현재"},{t:"."}]},
+ {tokens:["I","go","to","school","by","bus."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,3],t:"adv"},{r:[4,5],t:"adv"}],form:1,vb:"go — '가다' 1형식 · by = 수단 '~로'",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 버스"},{b:["로"],h:"by → ~'로' (수단)"},{t:" 학교"},{b:["에"],h:"to → ~'에'"},{t:" "},{b:["간다"],k:"E",o:["간다","갔다","갈 것이다"],h:"go → 현재"},{t:"."}]},
+ {tokens:["The","road","to","the","station","is","very","narrow."],verb:[5,5],roles:[{r:[0,1],role:"S"},{r:[6,7],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"역으로 가는",dk:["역으로","역에서"]}],form:2,vb:"to — 명사를 꾸미면 '~로 가는' ( ) 형용사구",
+  trans:[{t:"역으로 가는 길"},{b:["은"],k:"S"},{t:" 매우 "},{b:["좁다"],k:"E",o:["좁다","좁았다","좁을 것이다"],h:"is → 현재"},{t:"."}]}
+]},
+{id:"ls2",num:"교재 6회차",name:"전치사 중요 8 · 인식 12 — 문장 속에서",pattern:"( )냐 〈 〉냐 + 조사",items:[
+ {tokens:["The","news","about","the","accident","shocked","everyone."],verb:[5,5],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"O"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"그 사고에 관한",dk:["그 사고 때문에","약 그 사고"]}],form:3,vb:"shock — 'O를 놀라게 하다' 3형식",
+  trans:[{t:"그 사고에 관한 소식"},{b:["은"],k:"S"},{t:" 모두"},{b:["를"],k:"O"},{t:" 놀라게 "},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"shocked → 과거"},{t:"."}]},
+ {tokens:["I","want","a","friend","like","you."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,5],t:"adj",tgt:[2,3],ko:"너 같은",dk:["너처럼","너와"]}],form:3,vb:"like — 명사를 꾸미면 '~ 같은' ( )",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 너 같은 친구"},{b:["를"],k:"O"},{t:" "},{b:["원한다"],k:"E",o:["원한다","원했다","원할 것이다"],h:"want → 현재"},{t:"."}]},
+ {tokens:["The","boy","jumped","into","the","pool."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"jump — 1형식 · into = '~ 안으로'",
+  trans:[{t:"그 소년"},{b:["은"],k:"S"},{t:" 수영장 "},{b:["안으로"],h:"into → ~'안으로'",w:{"에":"into는 '~ 안으로'!","에서":"into는 '~ 안으로'!"}},{t:" "},{b:["뛰어들었다"],k:"E",o:["뛰어든다","뛰어들었다","뛰어들 것이다"],h:"jumped → 과거"},{t:"."}]},
+ {tokens:["Sunlight","came","through","the","window."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,vb:"come — 1형식 · through = '~을 통해'",
+  trans:[{t:"햇빛"},{b:["은","이"],k:"S"},{t:" 창문"},{b:["을"],h:"through → ~'을 통해'"},{t:" 통해 들어"},{b:["왔다"],k:"E",o:["온다","왔다","올 것이다"],h:"came → 과거"},{t:"."}]},
+ {tokens:["We","learn","through","mistakes."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,3],t:"adv"}],form:1,vb:"learn — 여기선 목적어 없이 '배운다' 1형식",
+  trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 실수"},{b:["를"],h:"through → ~'를 통해'"},{t:" 통해 "},{b:["배운다"],k:"E",o:["배운다","배웠다","배울 것이다"],h:"learn → 현재"},{t:"."}]},
+ {tokens:["The","cat","is","sleeping","between","the","two","boxes."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,7],t:"adv"}],form:1,vb:"sleep — '자다' 1형식 · between = '~ 사이에서'",
+  trans:[{t:"고양이"},{b:["는"],k:"S"},{t:" 두 상자 사이"},{b:["에서"],h:"between → ~'사이에서'"},{t:" 자고 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"is sleeping → 현재진행"},{t:"."}]},
+ {tokens:["The","town","has","changed","over","the","years."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"change — '변하다' 1형식 · over = '~에 걸쳐'",
+  trans:[{t:"그 마을"},{b:["은"],k:"S"},{t:" 여러 해"},{b:["에"],h:"over → ~'에 걸쳐'"},{t:" 걸쳐 "},{b:["변해왔다"],k:"E",o:["변한다","변해왔다","변할 것이다"],h:"has changed → 현재완료 '~해 왔다'"},{t:"."}]},
+ {tokens:["He","leaned","against","the","wall."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,vb:"lean — '기대다' 1형식 · against = '~에 기대어'",
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 벽"},{b:["에"],h:"against → ~'에' 기대어"},{t:" "},{b:["기대었다"],k:"E",o:["기댄다","기대었다","기댈 것이다"],h:"leaned → 과거"},{t:"."}]},
+ {tokens:["She","is","popular","among","teenagers."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[{r:[3,4],t:"adv"}],form:2,vb:"popular among — '(셋 이상) ~ 사이에서' 인기 있는",
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 십 대들 사이"},{b:["에서"],h:"among → ~'사이에서'"},{t:" 인기가 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["I","have","lived","here","since","2015."],verb:[1,2],roles:[{r:[0,0],role:"S"}],mods:[{r:[3,3],t:"adv"},{r:[4,5],t:"adv"}],form:1,vb:"live — 1형식 · since = '~부터 (지금까지)' → 현재완료와 짝",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 2015년"},{b:["부터"],h:"since → ~'부터'"},{t:" 여기에 "},{b:["살아왔다"],k:"E",o:["산다","살아왔다","살 것이다"],h:"have lived → 현재완료 '~해 왔다'"},{t:"."}]},
+ {tokens:["The","box","under","the","bed","is","full","of","toys."],verb:[5,5],roles:[{r:[0,1],role:"S"},{r:[6,8],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"침대 아래에 있는",dk:["침대 아래에서","침대 아래로"]}],form:2,vb:"full of — '~으로 가득한' · under가 명사를 꾸미면 ( )",
+  trans:[{t:"침대 아래에 있는 상자"},{b:["는"],k:"S"},{t:" 장난감"},{b:["으로"],h:"full of → ~'으로' 가득"},{t:" "},{b:["가득하다"],k:"E",o:["가득하다","가득했다","가득할 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["The","children","ran","toward","the","gate."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"run — '달리다' 1형식 · toward = '~ 쪽으로'",
+  trans:[{t:"아이들"},{b:["은"],k:"S"},{t:" 문 "},{b:["쪽으로"],h:"toward → ~'쪽으로'"},{t:" "},{b:["달려갔다"],k:"E",o:["달려간다","달려갔다","달려갈 것이다"],h:"ran → 과거"},{t:"."}]},
+ {tokens:["He","swam","across","the","river."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,vb:"swim — '헤엄치다' 1형식 · across = '~을 가로질러'",
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 강"},{b:["을"],h:"across → ~'을 가로질러'"},{t:" 가로질러 "},{b:["헤엄쳤다"],k:"E",o:["헤엄친다","헤엄쳤다","헤엄칠 것이다"],h:"swam → 과거"},{t:"."}]}
+]}
+];
+const _unitById=unitById;
+unitById=function(id){ return LS_SETS.find(s=>s.id===id)||_unitById(id); };
+
 const HW_UNITS={
- 1:{n:"1주 · 전치사구 ① (핵심 10)",u:["pA"],pick:0},
- 2:{n:"2주 · 전치사구 ②③ (문장 속 해석)",u:["pS"],pick:10},
+ 1:{n:"1주 · 전치사구 ① (핵심 10, 교재 문장)",u:["ls1"],pick:12},
+ 2:{n:"2주 · 전치사구 ②③ (중요·인식, 교재 문장)",u:["ls2","pS"],pick:12},
  3:{n:"3주 · 동명사",u:["g4"],pick:10},
  4:{n:"4주 · to부정사 ① (명사·형용사적)",u:["g5"],pick:10},
  5:{n:"5주 · to부정사 ② (부사적 · O+to V)",u:["g5","f5"],pick:10},
