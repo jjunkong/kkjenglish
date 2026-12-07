@@ -102,8 +102,18 @@ const getLesson=async(sid,date)=>{
 };
 const setLesson=async(sid,date,l)=>{
   const k=`${sid}__${date}`;
-  MEM.lessons[k]=JSON.parse(JSON.stringify(l));
-  await fbSet(`lessons/${sid}/${date.replace(/-/g,'_')}`,l);
+  const path=`lessons/${sid}/${date.replace(/-/g,'_')}`;
+  // 서버 최신값과 합칩니다. (원장방·대시보드에서 고친 내용이 지워지지 않도록)
+  let fresh=null;
+  try{fresh=await fbGet(path);}catch(e){fresh=null;}
+  const base=(fresh&&typeof fresh==='object'&&!Array.isArray(fresh))?fresh:{};
+  const copy=JSON.parse(JSON.stringify({
+    ...base, ...l,
+    on:{...(base.on||{}), ...((l&&l.on)||{})}
+  }));
+  if(!Object.keys(copy.on).length)delete copy.on;
+  MEM.lessons[k]=copy;
+  await fbSet(path,copy);
 };
 
 const mks=(tag,css,html)=>{const e=document.createElement(tag);if(css)e.style.cssText=css;if(html!==undefined)e.innerHTML=html;return e;};

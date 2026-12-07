@@ -322,6 +322,15 @@ table.avg td:first-child{text-align:left;color:var(--ink-3);font-weight:700;}
 #mprev .mtools button{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;border:1px solid var(--line);
   background:var(--card);color:var(--ink-3);cursor:pointer;font-family:inherit;}
 #mprev .mtools button:hover{background:var(--line-2);color:var(--ink);}
+#mprev .mgrp{display:flex;align-items:center;gap:9px;padding:11px 2px 7px;margin-top:6px;
+  border-top:1.5px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1;}
+#mprev .mgrp:first-child{border-top:none;margin-top:0;padding-top:2px;}
+#mprev .mgrp b{font-size:13.5px;font-weight:800;letter-spacing:-.02em;}
+#mprev .mgrp em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ink-3);}
+#mprev .mgrp .sp{flex:1;}
+#mprev .mgrp button{font-size:11px;font-weight:700;padding:4px 10px;border-radius:7px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;font-family:inherit;}
+#mprev .mgrp button:hover{background:var(--line-2);color:var(--ink);}
 #mprev .msave{font-size:11px;font-weight:700;color:var(--ink-3);}
 #mprev .msave.on{color:#0EA96B;}
 #mprev .msave.bad{color:var(--no);}
@@ -1290,6 +1299,14 @@ async function cfgExt(){
 
 /* ============ DAILY REPORT 일괄 발송 ============ */
 let MROWS=[];
+// 지금 고치고 있는 문자 — 다른 버튼을 누르기 전에 먼저 저장합니다.
+let MEDIT=null;
+async function flushEdit(){
+  if(!MEDIT)return;
+  const {r,ta,save}=MEDIT;
+  if(ta.value===r.text)return;
+  await save(ta.value);
+}
 // 문자 점수 표기 (빈값은 공백)
 const smsNum=v=>{
   if(v===''||v==null||v===false)return '';
@@ -1547,9 +1564,41 @@ function renderM(cfg){
     $('mgo').disabled=!c||!cfg||!cfg.configured;
     $('mgo').textContent=c?`${c}명에게 발송하기`:'발송하기';
   };
+  // 반별로 묶습니다. (반 순서는 반 목록 순서를 따릅니다)
+  const groups=()=>{
+    const map=new Map();
+    MROWS.forEach(r=>{
+      const k=String(r.stu.classId||'');
+      if(!map.has(k))map.set(k,[]);
+      map.get(k).push(r);
+    });
+    const order=(S.classes||[]).map(c=>String(c.id));
+    const keys=[...map.keys()].sort((a,b)=>{
+      const ia=order.indexOf(a),ib=order.indexOf(b);
+      return (ia<0?999:ia)-(ib<0?999:ib);
+    });
+    return keys.map(k=>{
+      const c=(S.classes||[]).find(x=>String(x.id)===k);
+      return {id:k,name:c?c.name:'반 미지정',rows:map.get(k)};
+    });
+  };
   const draw=()=>{
     sc.innerHTML='';
-    MROWS.forEach((r,i)=>{
+    const gs=groups();
+    gs.forEach(g=>{
+    if(gs.length>1||g.id===''){
+      const gh=el('div','mgrp');
+      const sel=g.rows.filter(x=>x.on).length;
+      gh.appendChild(el('b','',esc(g.name)));
+      gh.appendChild(el('em','',`${g.rows.length}명 중 ${sel}명`));
+      const gsp=el('div','sp');gh.appendChild(gsp);
+      const gall=el('button','','이 반 전체');
+      gall.onclick=async()=>{await flushEdit();const allOn=g.rows.every(x=>!x.phone||x.on);
+        g.rows.forEach(x=>{if(x.phone)x.on=!allOn;});draw();};
+      gh.appendChild(gall);
+      sc.appendChild(gh);
+    }
+    g.rows.forEach((r,i)=>{
       const row=el('div','mrow'+(r.on?'':' off'));
       const cb=el('input');cb.type='checkbox';cb.checked=r.on;cb.disabled=!r.phone;
       cb.onchange=()=>{r.on=cb.checked;row.classList.toggle('off',!cb.checked);upd();};
@@ -1565,6 +1614,7 @@ function renderM(cfg){
           +(on?'#c7d2fe;background:#eef2ff;color:#4338ca;':'#e2e8f0;background:#f1f5f9;color:#94a3b8;');
       };
       hb.onclick=async()=>{
+        await flushEdit();
         const v=!hwOn(r.l);
         hb.disabled=true;
         if(!r.l.on)r.l.on={};
@@ -1585,6 +1635,7 @@ function renderM(cfg){
             +(on?'#c7d2fe;background:#eef2ff;color:#4338ca;':'#e2e8f0;background:#f1f5f9;color:#94a3b8;');
         };
         eb.onclick=async()=>{
+          await flushEdit();
           const v=!exOn(r.l);
           eb.disabled=true;
           if(!r.l.on)r.l.on={};
@@ -1604,18 +1655,42 @@ function renderM(cfg){
       const note=el('div','msave');
       const edited=!!(r.l&&typeof r.l.smsText==='string'&&r.l.smsText.trim());
       const paintNote=(txt,cls)=>{note.className='msave'+(cls?' '+cls:'');note.textContent=txt;};
-      if(edited)paintNote('직접 고친 문자입니다','on');
-      ta.onblur=async()=>{
-        const v=ta.value;
-        if(v===r.text)return;
+      if(edited)paintNote('직접 고친 문자입니다 · 원장방에도 같은 내용이 뜹니다','on');
+      // 저장 — 입력이 멈추면 자동으로, 칸을 벗어날 때 한 번 더
+      const saveText=async v=>{
+        if(v===r.text)return true;
         paintNote('저장 중…');
         const ok=await saveLessonPatch(r.stu.id,S.date,{smsText:v});
         if(ok){
           r.text=v;
           if(!r.l)r.l={};
           r.l.smsText=v;
+          // 캐시에도 반영해서 다시 열어도 그대로 보이게 합니다.
+          const h=S.hist[r.stu.id];
+          if(h){
+            const k=und(S.date);
+            h.raw[k]={...(h.raw[k]||{}),smsText:v};
+            const i=h.rows.findIndex(x=>x.date===S.date);
+            if(i>=0)h.rows[i].l=h.raw[k]; else h.rows.push({date:S.date,l:h.raw[k]});
+          }
           paintNote('저장했습니다 · 원장방에도 반영됩니다','on');
-        }else paintNote('저장하지 못했습니다','bad');
+          return true;
+        }
+        paintNote('저장하지 못했습니다 · 다시 눌러 주세요','bad');
+        return false;
+      };
+      let tmr=null;
+      ta.onfocus=()=>{MEDIT={r,ta,save:saveText};};
+      ta.oninput=()=>{
+        fit();
+        paintNote('…');
+        if(tmr)clearTimeout(tmr);
+        tmr=setTimeout(()=>{saveText(ta.value);},1200);
+      };
+      ta.onblur=async()=>{
+        if(tmr)clearTimeout(tmr);
+        await saveText(ta.value);
+        if(MEDIT&&MEDIT.ta===ta)MEDIT=null;
       };
       box.appendChild(ta);
       const tools=el('div','mtools');
@@ -1637,10 +1712,11 @@ function renderM(cfg){
       requestAnimationFrame(fit);
       sc.appendChild(row);
     });
+    });
     upd();
   };
-  ba.onclick=()=>{MROWS.forEach(r=>{if(r.phone)r.on=true;});draw();};
-  bn.onclick=()=>{MROWS.forEach(r=>r.on=false);draw();};
+  ba.onclick=async()=>{await flushEdit();MROWS.forEach(r=>{if(r.phone)r.on=true;});draw();};
+  bn.onclick=async()=>{await flushEdit();MROWS.forEach(r=>r.on=false);draw();};
   draw();
 }
 

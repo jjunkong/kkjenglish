@@ -414,9 +414,19 @@ const getLesson=async(sid,date)=>{
 };
 const setLesson=async(sid,date,l)=>{
   const k=`${sid}__${date}`;
-  const copy=JSON.parse(JSON.stringify(l));
+  const path=`lessons/${sid}/${date.replace(/-/g,'_')}`;
+  // 서버에 있는 최신값과 합칩니다.
+  // (대시보드에서 고친 문자나 학습리더가 방금 입력한 내용이 지워지지 않도록)
+  let fresh=null;
+  try{fresh=await fbGet(path);}catch(e){fresh=null;}
+  const base=(fresh&&typeof fresh==='object'&&!Array.isArray(fresh))?fresh:{};
+  const copy=JSON.parse(JSON.stringify({
+    ...base, ...l,
+    on:{...(base.on||{}), ...((l&&l.on)||{})}
+  }));
+  if(!Object.keys(copy.on).length)delete copy.on;
   MEM.lessons[k]=copy;
-  await fbSet(`lessons/${sid}/${date.replace(/-/g,'_')}`,copy);
+  await fbSet(path,copy);
   const rd=MEM.dates?.[sid]||[];
   if(!rd.includes(date)){rd.unshift(date);rd.sort((a,b)=>b.localeCompare(a));}
   if(!MEM.dates)MEM.dates={};
