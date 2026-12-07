@@ -322,6 +322,15 @@ table.avg td:first-child{text-align:left;color:var(--ink-3);font-weight:700;}
 #mprev .mtools button{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;border:1px solid var(--line);
   background:var(--card);color:var(--ink-3);cursor:pointer;font-family:inherit;}
 #mprev .mtools button:hover{background:var(--line-2);color:var(--ink);}
+#mprev .mtabs{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px;}
+#mprev .mtab{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:50px;cursor:pointer;
+  border:1.5px solid var(--line);background:var(--card);font-family:inherit;}
+#mprev .mtab b{font-size:12.5px;font-weight:700;color:var(--ink-2);}
+#mprev .mtab em{font-style:normal;font-size:11px;font-weight:700;color:var(--ink-3);}
+#mprev .mtab:hover{border-color:var(--brand);}
+#mprev .mtab.on{background:var(--brand);border-color:var(--brand);}
+#mprev .mtab.on b,#mprev .mtab.on em{color:#fff;}
+#mprev .mfnote{font-size:11.5px;font-weight:600;color:var(--ink-3);padding:6px 2px 0;}
 #mprev .mgrp{display:flex;align-items:center;gap:9px;padding:11px 2px 7px;margin-top:6px;
   border-top:1.5px solid var(--line);position:sticky;top:0;background:var(--card);z-index:1;}
 #mprev .mgrp:first-child{border-top:none;margin-top:0;padding-top:2px;}
@@ -1301,6 +1310,7 @@ async function cfgExt(){
 let MROWS=[];
 // 지금 고치고 있는 문자 — 다른 버튼을 누르기 전에 먼저 저장합니다.
 let MEDIT=null;
+let MFILT='';   // 문자 창에서 보고 있는 반 ('' = 전체)
 async function flushEdit(){
   if(!MEDIT)return;
   const {r,ta,save}=MEDIT;
@@ -1498,6 +1508,7 @@ function genSMS(stu,l,dateStr){
 }
 
 $('smsbtn').onclick=async()=>{
+  MFILT='';
   $('mmodal').classList.add('on');
   $('mprev').innerHTML='<div class="load">불러오는 중…</div>';
   $('mgo').disabled=true;
@@ -1554,6 +1565,12 @@ function renderM(cfg){
   head.appendChild(n);
   box.appendChild(head);
 
+  // 반 고르기 — 고른 반만 보입니다
+  const tabs=el('div','mtabs');
+  box.appendChild(tabs);
+  const note2=el('div','mfnote');
+  box.appendChild(note2);
+
   const sc=el('div','xscroll');
   sc.style.maxHeight='380px';
   box.appendChild(sc);
@@ -1582,11 +1599,29 @@ function renderM(cfg){
       return {id:k,name:c?c.name:'반 미지정',rows:map.get(k)};
     });
   };
+  const drawTabs=()=>{
+    tabs.innerHTML='';
+    const gs=groups();
+    if(gs.length<2){note2.textContent='';return;}
+    const chip=(id,label,cnt,sel)=>{
+      const b=el('button','mtab'+(MFILT===id?' on':''));
+      b.appendChild(el('b','',label));
+      b.appendChild(el('em','',`${sel}/${cnt}`));
+      b.onclick=async()=>{await flushEdit();MFILT=id;drawTabs();draw();};
+      tabs.appendChild(b);
+    };
+    chip('','전체',MROWS.length,MROWS.filter(r=>r.on).length);
+    gs.forEach(g=>chip(g.id,g.name,g.rows.length,g.rows.filter(r=>r.on).length));
+    const cur=gs.find(g=>g.id===MFILT);
+    note2.textContent=cur?`${cur.name}만 보고 있습니다. 발송은 체크된 학생 전체에게 나갑니다.`:'';
+  };
   const draw=()=>{
     sc.innerHTML='';
-    const gs=groups();
+    const all=groups();
+    const gs=MFILT?all.filter(g=>g.id===MFILT):all;
+    drawTabs();
     gs.forEach(g=>{
-    if(gs.length>1||g.id===''){
+    if(gs.length>1||g.id===''||MFILT){
       const gh=el('div','mgrp');
       const sel=g.rows.filter(x=>x.on).length;
       gh.appendChild(el('b','',esc(g.name)));
