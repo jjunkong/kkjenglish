@@ -526,17 +526,7 @@ function renderMap(bg,stu){
   }
   bg.appendChild(tv);
 
-  // ── 문장뽀개기 ARENA ─────────────────────
-  const ar=mks('button','');
-  ar.style.cssText=`display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 16px;border-radius:18px;background:linear-gradient(135deg,#3D7BFF,#1638B8);border:none;cursor:pointer;margin-bottom:14px;box-shadow:0 8px 24px rgba(46,99,232,0.35);font-family:${CF};`;
-  ar.appendChild(mks('div','font-size:26px;flex:none;','⚔️'));
-  const ac=mks('div','flex:1;min-width:0;');
-  ac.appendChild(mks('div',`font-size:15px;font-weight:800;color:#fff;font-family:${CF};`,'문장뽀개기 ARENA'));
-  ac.appendChild(mks('div',`font-size:11px;font-weight:700;color:rgba(255,255,255,0.75);margin-top:2px;font-family:${CF};`,'동사부터 해석까지 · 구문 트레이닝'));
-  ar.appendChild(ac);
-  ar.appendChild(mks('div',`flex:none;font-size:12.5px;font-weight:800;color:#1638B8;background:#fff;padding:8px 15px;border-radius:20px;font-family:${CF};`,'PLAY ▶'));
-  ar.onclick=()=>openArena(stu);
-  bg.appendChild(ar);
+  // (문장뽀개기 아레나는 주간 숙제 링크(hw.html)로 이동 — 학생앱 버튼 제거)
 
   if(!key){
     const e=mks('div','background:rgba(255,255,255,0.75);border-radius:16px;padding:30px 20px;text-align:center;');

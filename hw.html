@@ -1,0 +1,1997 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>문장뽀개기 숙제</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Chakra+Petch:wght@600;700&family=Gothic+A1:wght@700;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#1E4FD8; --blue-dark:#16349B; --navy:#1E2A5A; --violet:#6D28D9; --bg:#F5F7FC; --card:#FFFFFF;
+  --line:#E4EAF7;
+  --s:#2D3E8F; --v:#F03E68; --c:#F2B32A; --o:#7C3AED;
+  --adv:#F07D1A; --adj:#1FA05C; --done:#B6BECF;
+  --ink:#1C2438; --sub:#6B7693;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{
+  font-family:'Noto Sans KR',-apple-system,sans-serif;background:var(--bg);color:var(--ink);
+  overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;}
+.screen.on{display:flex;}
+
+/* ---------- INTRO (시네마틱) ---------- */
+#intro{position:absolute;inset:0;z-index:50;background:#070C1D;overflow:hidden;color:#fff;cursor:pointer;transition:opacity .5s;}
+#intro.off{opacity:0;pointer-events:none;}
+#iCanvas{position:absolute;inset:0;width:100%;height:100%;}
+#iFlash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s;z-index:4;}
+#iFlash.on{opacity:.85;transition:none;}
+#introBox{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:2;}
+#intro.shake #introBox{animation:ishake .45s;}
+@keyframes ishake{0%,100%{transform:translate(0,0)}15%{transform:translate(-14px,6px)}30%{transform:translate(12px,-8px)}45%{transform:translate(-9px,-5px)}60%{transform:translate(7px,6px)}75%{transform:translate(-4px,2px)}}
+.iw{position:absolute;color:#2E3D6E;font-weight:700;filter:blur(1px);animation:iwFloat 4s ease-in-out infinite alternate;white-space:nowrap;}
+@keyframes iwFloat{from{transform:translateY(-8px) rotate(var(--r,0deg))}to{transform:translateY(10px) rotate(var(--r,0deg))}}
+.i-line1{font-size:clamp(17px,2.8vw,25px);font-weight:800;color:#93A0C4;letter-spacing:3px;animation:irise .5s both;}
+@keyframes irise{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+.i-slam{font-family:'Black Han Sans';font-size:clamp(42px,8.5vw,92px);line-height:1.18;color:#fff;animation:islam .55s cubic-bezier(.15,1.6,.4,1) both;}
+@keyframes islam{0%{transform:scale(3.2);opacity:0;filter:blur(8px)}60%{transform:scale(.94);opacity:1;filter:blur(0)}100%{transform:scale(1);opacity:1}}
+.i-amber{color:#F5C544;text-shadow:0 0 28px rgba(255,214,10,.55);}
+.i-glitch{display:inline-block;animation:iglitch 1.3s steps(2) infinite;}
+@keyframes iglitch{0%,86%{text-shadow:0 0 28px rgba(255,214,10,.55)}90%{text-shadow:-4px 0 #FF3D6E,4px 0 #3D6CFF}94%{text-shadow:4px 0 #FF3D6E,-4px 0 #00E0FF}98%{text-shadow:0 0 28px rgba(255,214,10,.55)}}
+.i-tokrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.i-tok{font-size:clamp(22px,4vw,40px);font-weight:800;background:#1C2650;padding:10px 16px;border-radius:14px;box-shadow:0 4px 0 #05091A;opacity:0;animation:itok .45s cubic-bezier(.2,1.5,.4,1) both;transition:background .25s;}
+@keyframes itok{from{transform:translateY(-80px) scale(.6);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+.i-tok.vred{background:var(--v);box-shadow:0 4px 0 #8F1537;}
+.i-tok.snavy{background:var(--s);box-shadow:0 4px 0 #141C4D;}
+.i-stamp{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%) rotate(-12deg);font-family:'Black Han Sans';font-size:clamp(40px,7vw,76px);color:#F5C544;border:6px solid #F5C544;border-radius:16px;padding:2px 24px;background:rgba(7,12,29,.55);box-shadow:0 0 44px rgba(255,214,10,.35);animation:istamp .4s cubic-bezier(.1,2,.3,1) both;}
+@keyframes istamp{from{transform:translate(-50%,-50%) rotate(-12deg) scale(4);opacity:0}to{transform:translate(-50%,-50%) rotate(-12deg) scale(1);opacity:1}}
+.i-titleKo{font-family:'Black Han Sans';font-size:clamp(46px,9vw,100px);display:flex;gap:2px;line-height:1.1;}
+.i-titleKo span{display:inline-block;animation:idrp .5s cubic-bezier(.2,1.6,.35,1) both;}
+@keyframes idrp{from{transform:translateY(-150px);opacity:0}70%{transform:translateY(8px);opacity:1}100%{transform:translateY(0);opacity:1}}
+.i-arena{font-family:'Russo One';font-size:clamp(52px,10.5vw,116px);letter-spacing:8px;background:linear-gradient(180deg,#FFE469,#E8A33D);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 30px rgba(255,214,10,.5));animation:islam .5s cubic-bezier(.15,1.6,.4,1) both;line-height:1.1;}
+.i-tap{margin-top:36px;font-family:'Russo One';letter-spacing:5px;font-size:clamp(14px,2.2vw,18px);color:#9DB4FF;animation:itap 1.1s ease-in-out infinite both;}
+@keyframes itap{0%,100%{opacity:.3}50%{opacity:1}}
+.i-ring{position:absolute;left:50%;top:50%;width:40px;height:40px;border:4px solid rgba(255,214,10,.8);border-radius:50%;transform:translate(-50%,-50%);animation:iring .8s ease-out forwards;pointer-events:none;z-index:3;}
+@keyframes iring{from{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(26)}}
+#intro .skip{position:absolute;bottom:22px;width:100%;text-align:center;font-family:'Russo One';font-size:11px;color:#5E6B95;letter-spacing:3px;z-index:3;}
+
+/* ---------- REWARD ---------- */
+#reward{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;max-width:1080px;}
+.rw{flex:1;min-width:230px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;display:flex;gap:12px;align-items:center;}
+.rw span{font-size:24px;}
+.rw b{font-size:14px;display:block;color:var(--ink);}
+.rw i{font-style:normal;font-size:12px;color:var(--sub);display:block;margin-top:1px;}
+
+/* ---------- HOME ---------- */
+#home{align-items:center;justify-content:flex-start;gap:24px;padding:36px 24px 60px;overflow-y:auto;
+  background:linear-gradient(160deg,#EAF0FF 0%,#F4F7FE 60%);}
+.logo-small{font-weight:800;color:var(--violet);letter-spacing:4px;font-size:12px;text-transform:uppercase;}
+h1.title{font-family:'Gothic A1';font-weight:900;font-size:clamp(36px,6vw,58px);color:var(--navy);line-height:1.12;text-align:center;letter-spacing:-1px;}
+h1.title em{font-style:normal;background:linear-gradient(92deg,#16349B 0%,#1E4FD8 55%,#5E8BFF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.tagline{color:var(--sub);font-size:14px;text-align:center;letter-spacing:.2px;}
+.sets{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;}
+.set-card{
+  width:232px;background:var(--card);border-radius:18px;padding:20px 20px 16px;cursor:pointer;
+  box-shadow:0 2px 12px rgba(30,42,90,.06);border:1.5px solid var(--line);transition:.15s;text-align:left;
+}
+.set-card:active{transform:scale(.97);border-color:var(--blue);}
+.set-card .num{font-family:'Gothic A1';font-weight:900;font-size:26px;color:var(--blue);letter-spacing:-.5px;}
+.set-card .nm{font-weight:800;font-size:17px;margin:2px 0 8px;color:var(--ink);}
+.set-card .pat{display:inline-block;background:#EEF3FE;color:var(--blue);font-weight:700;
+  border-radius:7px;padding:2px 9px;font-size:12.5px;margin-bottom:10px;}
+.set-card .best{font-size:12.5px;color:var(--sub);}
+.set-card .stars{font-size:17px;letter-spacing:2px;}
+.set-card.locked{opacity:.55;filter:grayscale(.5);cursor:default;}
+.set-card.locked:active{transform:none;border-color:transparent;}
+#chapters{width:100%;max-width:1080px;display:flex;flex-direction:column;gap:20px;}
+.chap-h{display:flex;align-items:baseline;gap:10px;margin:4px 6px 0;flex-wrap:wrap;}
+.chap-h .st{font-family:'Gothic A1';font-weight:900;font-size:12px;color:#fff;border-radius:7px;padding:3px 10px;letter-spacing:1px;}
+.chap-h .en{font-family:'Gothic A1';font-weight:900;font-size:21px;letter-spacing:.5px;}
+.chap-h .tt{font-weight:800;font-size:17px;color:var(--ink);}
+.chap-h .cap{font-size:12px;color:var(--sub);}
+.chap{background:var(--card);border:1.5px solid var(--line);border-radius:20px;padding:16px 18px 8px;box-shadow:0 2px 10px rgba(30,42,90,.04);}
+.chap .sets{justify-content:flex-start;margin:10px 0 4px;}
+.set-card{width:224px;padding:18px 18px;}
+.tok.ncl-open::before{content:"[ ";color:var(--s);font-weight:900;}
+.tok.ncl-close::after{content:" ]";color:var(--s);font-weight:900;}
+.tok.tgt-mark{outline:4px solid var(--adv);outline-offset:-4px;border-radius:14px;}
+.foot{font-size:12px;color:#A6AFC4;letter-spacing:1px;padding:8px 0 4px;}
+.foot b{font-weight:800;background:linear-gradient(92deg,#16349B,#1E4FD8);-webkit-background-clip:text;background-clip:text;color:transparent;}
+
+/* ---------- GAME ---------- */
+#game{background:var(--bg);}
+.topbar{display:flex;align-items:center;gap:14px;padding:12px 18px;background:var(--card);
+  border-bottom:1.5px solid var(--line);z-index:5;}
+.btn-back{border:none;background:#EEF2FB;color:var(--sub);font-size:18px;font-weight:900;
+  width:40px;height:40px;border-radius:12px;cursor:pointer;}
+.btn-back.sp-home{width:auto;padding:0 18px;height:42px;font-size:14.5px;font-weight:800;letter-spacing:.02em;
+  background:#fff !important;color:#2E63E8 !important;border:1.5px solid #C9D8F5;border-radius:21px;
+  box-shadow:0 3px 10px rgba(46,99,232,.14),inset 0 1px 0 #fff;}
+.btn-back.sp-home:active{transform:translateY(1px);box-shadow:0 1px 4px rgba(46,99,232,.14);}
+#sentence.gem{box-shadow:0 0 0 3px rgba(240,195,78,.55),0 10px 30px rgba(240,167,20,.22);border-radius:16px;}
+#btOv{display:none;position:fixed;inset:0;z-index:300;background:rgba(11,26,56,.45);align-items:center;justify-content:center;padding:20px;}
+#btOv.on{display:flex;}
+.bt-box{background:#fff;border-radius:20px;padding:24px;width:560px;max-width:100%;max-height:86vh;overflow-y:auto;box-shadow:0 24px 60px rgba(11,26,56,.3);color:#13203F;text-align:left;}
+.bt-h{font-family:'Gothic A1',sans-serif;font-weight:900;font-size:22px;margin-bottom:6px;}
+.bt-t{font-size:12.5px;color:#5A6A8C;font-weight:700;line-height:1.5;}
+.bt-sec{margin:14px 0;padding-top:12px;border-top:1px solid #E4ECFA;}
+.bt-row{display:flex;align-items:center;gap:10px;background:#F4F7FD;border:1.5px solid #D7E2F5;border-radius:14px;padding:12px 14px;margin-top:8px;font-weight:700;font-size:14px;}
+.bt-row b{color:#2E6BFF;}
+.bt-go{margin-left:auto;background:#2E6BFF;color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:800;font-size:12.5px;cursor:pointer;}
+.prog-wrap{flex:1;display:flex;flex-direction:column;gap:4px;}
+.prog-label{font-size:12px;color:var(--sub);font-weight:700;display:flex;justify-content:space-between;}
+.prog-bar{height:8px;background:#E4E9F5;border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--blue),#5E8BFF);border-radius:99px;transition:width .4s;}
+.score-box{text-align:right;}
+.score-box .sc{font-family:'Gothic A1';font-weight:900;font-size:22px;color:var(--blue);line-height:1;}
+.score-box .cb{font-size:12px;font-weight:900;color:var(--adv);height:14px;}
+.phase-banner{margin:14px auto 0;background:var(--blue);color:#fff;font-weight:900;font-size:clamp(14px,2.2vw,18px);
+  padding:10px 24px;border-radius:99px;box-shadow:0 6px 16px rgba(30,79,216,.25);
+  display:flex;align-items:center;gap:10px;max-width:94%;}
+.phase-banner .step{background:rgba(255,255,255,.22);border-radius:8px;padding:1px 9px;font-size:13px;white-space:nowrap;}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 20px 0;gap:16px;position:relative;overflow:hidden;}
+.sentence{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 6px;max-width:980px;transition:transform .1s,font-size .3s;}
+.sentence.shake{animation:shake .35s;}
+.sentence.small .tok{font-size:clamp(16px,2.6vw,24px);padding:6px 9px;}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(5px)}}
+
+.tok{
+  font-size:clamp(24px,4.2vw,40px);font-weight:700;padding:10px 12px;border-radius:14px;
+  background:var(--card);box-shadow:0 3px 0 #DDE4F2;cursor:pointer;line-height:1.2;
+  border:3px solid transparent;transition:background .15s,color .15s,border .15s,opacity .3s;min-width:44px;text-align:center;
+  position:relative;margin-bottom:18px;
+}
+.tok.sel{border-color:var(--blue);background:#EAF0FF;}
+.tok.is-verb{background:var(--v);color:#fff;box-shadow:0 3px 0 #C22850;cursor:default;}
+.tok.mod-done{background:#F0F2F8;color:var(--done);box-shadow:none;cursor:default;font-weight:500;}
+.tok.mod-done.adv-open::before{content:"〈 ";color:var(--adv);font-weight:900;}
+.tok.mod-done.adv-close::after{content:" 〉";color:var(--adv);font-weight:900;}
+.tok.mod-done.adj-open::before{content:"( ";color:var(--adj);font-weight:900;}
+.tok.mod-done.adj-close::after{content:" )";color:var(--adj);font-weight:900;}
+.tok.role-S{background:var(--s);color:#fff;box-shadow:0 3px 0 #1E2B66;cursor:default;}
+.tok.role-C{background:var(--c);color:#5B3E00;box-shadow:0 3px 0 #C98F13;cursor:default;}
+.tok.role-O{background:var(--o);color:#fff;box-shadow:0 3px 0 #5B21B6;cursor:default;}
+.tok.role-IO{background:#8B5CF6;color:#fff;box-shadow:0 3px 0 #6D28D9;cursor:default;}
+.tok.role-DO{background:#5B21B6;color:#fff;box-shadow:0 3px 0 #3B0E86;cursor:default;}
+.tok.role-OC{background:#0D9488;color:#fff;box-shadow:0 3px 0 #0A6E63;cursor:default;}
+.tok.hintpulse{animation:pulse 0.9s infinite;}
+@keyframes pulse{0%,100%{border-color:transparent}50%{border-color:var(--adv)}}
+
+.tok.chip-anchor::after{position:absolute;left:50%;transform:translateX(-50%);bottom:-24px;font-family:'Jua';font-size:16px;}
+.tok.role-S.chip-anchor::after{content:"S";color:var(--s);}
+.tok.role-C.chip-anchor::after{content:"C";color:#C98F13;}
+.tok.role-O.chip-anchor::after{content:"O";color:var(--o);}
+.tok.role-IO.chip-anchor::after{content:"IO";color:#8B5CF6;}
+.tok.role-DO.chip-anchor::after{content:"DO";color:#5B21B6;}
+.tok.role-OC.chip-anchor::after{content:"OC";color:#0D9488;}
+.tok.is-verb.chip-anchor::after{content:"V";color:var(--v);}
+
+.toast{min-height:30px;font-weight:900;font-size:clamp(15px,2.4vw,19px);text-align:center;transition:.2s;}
+.toast.good{color:var(--adj);} .toast.bad{color:var(--v);} .toast.info{color:var(--sub);font-weight:700;}
+
+.controls{padding:0 16px calc(16px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;min-height:84px;align-items:center;}
+.abtn{
+  border:none;border-radius:18px;padding:15px 24px;font-size:clamp(15px,2.5vw,20px);font-weight:900;cursor:pointer;
+  font-family:'Noto Sans KR';box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s;color:#fff;min-width:100px;
+}
+.abtn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18);}
+.abtn.adv{background:var(--adv);} .abtn.adj{background:var(--adj);}
+.abtn.none{background:#8B95AD;}
+.abtn.rS{background:var(--s);} .abtn.rO{background:var(--o);} .abtn.rC{background:var(--c);color:#5B3E00;}
+.abtn.rIO{background:#8B5CF6;} .abtn.rDO{background:#5B21B6;} .abtn.rOC{background:#0D9488;}
+.abtn.form{background:var(--card);color:var(--blue);border:3px solid var(--blue);box-shadow:0 4px 0 #C9D6F6;}
+.abtn.next{background:var(--blue);padding:15px 44px;}
+.abtn.hintpulse{animation:pulseBtn .9s infinite;}
+@keyframes pulseBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+/* 조사 chips */
+.josa{
+  border:none;border-radius:14px;padding:12px 18px;font-size:clamp(18px,3vw,26px);font-weight:900;cursor:pointer;
+  background:var(--card);color:var(--ink);border:3px solid #D7DFF2;box-shadow:0 3px 0 #D7DFF2;min-width:58px;
+}
+.josa:active{transform:translateY(2px);}
+.josa.hintpulse{animation:pulseBtn .9s infinite;border-color:var(--adv);}
+.josa:disabled{opacity:.45;}
+.josa.prepc{font-size:clamp(16px,2.6vw,22px);padding:14px 22px;min-width:150px;}
+.prep-en{font-size:clamp(28px,5vw,52px);font-weight:900;background:var(--card);padding:18px 36px;border-radius:22px;box-shadow:0 6px 0 #DDE4F2;}
+
+/* 해석(조사) 영역 */
+#transWrap{display:none;flex-direction:column;align-items:center;gap:12px;background:var(--card);
+  border-radius:22px;padding:20px 28px;box-shadow:0 12px 30px rgba(28,36,56,.12);max-width:94%;}
+#transWrap.on{display:flex;}
+#transLabel{font-size:13px;font-weight:900;color:var(--blue);letter-spacing:1px;}
+#transLine{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px;
+  font-size:clamp(22px,3.8vw,34px);font-weight:700;line-height:1.7;}
+.blank{
+  display:inline-block;min-width:54px;text-align:center;border-bottom:4px solid #C9D3E8;color:#B6BECF;
+  margin:0 2px;cursor:pointer;font-weight:900;border-radius:6px 6px 0 0;padding:0 6px;
+}
+.blank.active{border-color:var(--blue);background:#EAF0FF;color:var(--blue);}
+.blank.filled{border-color:var(--adj);color:var(--adj);cursor:default;}
+.blank.wrongflash{animation:wrongb .4s;}
+@keyframes wrongb{0%,100%{background:transparent}50%{background:#FDE3EA;border-color:var(--v);color:var(--v)}}
+#transHint{font-size:14px;color:var(--sub);min-height:18px;font-weight:700;}
+
+/* smash overlay */
+#smash{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:9;}
+#smash.on{display:flex;}
+#smash .word{font-family:'Jua';font-size:clamp(60px,10vw,120px);color:var(--blue);
+  text-shadow:0 6px 0 rgba(30,79,216,.2);animation:smashpop .7s cubic-bezier(.2,2,.4,1);}
+@keyframes smashpop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{transform:scale(1.15) rotate(3deg);opacity:1}100%{transform:scale(1)}}
+.frag{position:absolute;border-radius:8px;opacity:.9;}
+
+#ansStructure{display:none;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:900;font-size:clamp(14px,2.4vw,20px);}
+#ansStructure.on{display:flex;}
+#ansStructure .ch{padding:5px 11px;border-radius:10px;}
+
+/* ---------- RESULT ---------- */
+#result{align-items:center;justify-content:center;gap:18px;background:linear-gradient(160deg,#EAF0FF,#F4F7FE);}
+#result .rstars{font-size:64px;letter-spacing:8px;}
+#result h2{font-family:'Gothic A1';font-weight:900;font-size:40px;color:var(--navy);}
+#result .stat{display:flex;gap:30px;}
+#result .stat div{text-align:center;}
+#result .stat .k{font-size:13px;color:var(--sub);font-weight:700;}
+#result .stat .vv{font-family:'Jua';font-size:32px;color:var(--blue);}
+.combo-burst{position:absolute;font-family:'Jua';color:var(--adv);pointer-events:none;
+  animation:rise 0.8s forwards;font-size:26px;z-index:8;}
+@keyframes rise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-70px);opacity:0}}
+</style>
+<style id="darkTheme">
+/* ===== JOY THEME — 구글풍 플레이풀 지오메트리 (밝은 바탕 · 알약 · 4원색) ===== */
+:root{--pri:#4285F4;--pri2:#1A5CD6;--pageBg:#F1F3F5;--card:#FFFFFF;--lineD:#DFE3EA;--inkD:#202124;--subD:#5F6368;
+  --gRed:#EA4335;--gYel:#FBBC04;--gGrn:#34A853;}
+body{background:var(--pageBg);color:var(--inkD);}
+/* 장식: 모서리의 알약·원 (SVG 데이터 배경 — 선명·가벼움) */
+.screen::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.9;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='800'%3E%3Cg%3E%3Crect x='-60' y='70' rx='28' width='230' height='56' fill='%23EA4335'/%3E%3Ccircle cx='150' cy='98' r='28' fill='%23C5221F' opacity='.85'/%3E%3Ccircle cx='60' cy='190' r='22' fill='%234285F4'/%3E%3Crect x='1180' y='120' rx='26' width='260' height='52' fill='%234285F4'/%3E%3Ccircle cx='1250' cy='146' r='26' fill='%231A5CD6' opacity='.8'/%3E%3Ccircle cx='1330' cy='250' r='20' fill='%23FBBC04'/%3E%3Crect x='-40' y='640' rx='24' width='210' height='48' fill='%23FBBC04'/%3E%3Ccircle cx='130' cy='664' r='24' fill='%23F29900' opacity='.9'/%3E%3Crect x='1210' y='620' rx='24' width='230' height='48' fill='%2334A853'/%3E%3Ccircle cx='1280' cy='644' r='24' fill='%231E8E3E' opacity='.85'/%3E%3Ccircle cx='1150' cy='700' r='16' fill='%23EA4335' opacity='.85'/%3E%3Ccircle cx='250' cy='720' r='14' fill='%2334A853' opacity='.9'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:cover;background-position:center;}
+#game::before,#result::before{opacity:.25;}
+.screen>*{position:relative;z-index:1;}
+/* 서체 */
+h1.title,.i-slam,.i-titleKo,#result h2,#smash .word{font-family:'Gothic A1';font-weight:900;letter-spacing:-1px;}
+.score-box .sc,#result .stat .vv,.i-arena,.i-tap,#intro .skip{font-family:'Chakra Petch';font-weight:700;}
+/* 4색 레터링 */
+.g4{background:linear-gradient(90deg,#4285F4 0 28%,#EA4335 28% 52%,#FBBC04 52% 76%,#34A853 76% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+/* 인트로 — 밝은 바탕 + 알약 */
+#intro{background:var(--pageBg);}
+#intro .skip{display:none;}
+.i-crumb{font-family:'Chakra Petch';font-size:11px;letter-spacing:3px;color:#80868B;margin-bottom:26px;animation:irise .6s both;}
+.i-big2{font-family:'Gothic A1';font-weight:900;font-size:clamp(44px,8vw,94px);color:var(--inkD);letter-spacing:-2px;line-height:1.05;display:flex;flex-direction:column;align-items:center;gap:12px;animation:irise .7s .15s both;}
+.ltw{display:flex;}
+.i-big2 .lt{font-style:normal;display:inline-block;
+  animation:ltPop .55s var(--d,0s) cubic-bezier(.2,1.7,.4,1) both,
+            ltPulse 3.2s calc(var(--p,0s) + 1s) ease-in-out infinite;}
+@keyframes ltPop{from{transform:scale(0) translateY(16px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes ltPulse{0%,70%,100%{color:var(--inkD);transform:translateY(0)}12%{color:var(--c);transform:translateY(-8px)}24%{color:var(--inkD);transform:translateY(0)}}
+.i-big2 .a{font-family:'Chakra Petch';font-weight:700;font-size:clamp(22px,4vw,44px);letter-spacing:12px;margin-left:12px;
+  background:linear-gradient(90deg,#4285F4 0 28%,#EA4335 28% 52%,#FBBC04 52% 76%,#34A853 76% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.i-sub2{margin-top:22px;font-size:14px;color:var(--subD);animation:irise .7s .35s both;}
+.i-art{width:min(620px,80vw);height:clamp(110px,18vw,175px);margin-top:24px;animation:irise .7s .45s both;}
+.i-art svg{width:100%;height:100%;display:block;}}
+.i-tap{margin-top:42px;font-size:13px;letter-spacing:4px;color:#fff;background:var(--pri);padding:14px 36px;border-radius:999px;box-shadow:0 10px 26px rgba(66,133,244,.4);animation:itap 1.5s infinite,irise .7s .55s both;}
+/* 홈 */
+#home{background:var(--pageBg);justify-content:center;gap:22px;}
+.topline{width:100%;max-width:1040px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  font-family:'Chakra Petch';font-size:10.5px;letter-spacing:2px;color:#9AA0A6;padding:0 2px 12px;border-bottom:1.5px solid var(--lineD);}
+.cover{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;}
+.c-mark{font-family:'Gothic A1';font-weight:900;font-size:clamp(38px,6.4vw,72px);letter-spacing:-2px;color:var(--inkD);}
+.c-mark span{font-family:'Chakra Petch';font-weight:700;font-size:clamp(18px,3vw,34px);letter-spacing:9px;
+  background:linear-gradient(90deg,#4285F4 0 28%,#EA4335 28% 52%,#FBBC04 52% 76%,#34A853 76% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.c-sub{color:var(--subD);font-size:14px;}
+.live{font-family:'Chakra Petch';font-size:11px;letter-spacing:1.5px;color:#1E8E3E;}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#34A853;margin-right:8px;animation:blinkc 2s infinite;}
+@keyframes blinkc{50%{opacity:.25}}
+.hbtn{padding:13px 26px;border:1.5px solid var(--lineD);color:#3C4043;border-radius:999px;font-weight:800;background:#fff;cursor:pointer;font-size:14px;font-family:'Noto Sans KR';box-shadow:0 2px 8px rgba(60,64,67,.08);}
+.hbtn:active{transform:translateY(1px);}
+.hbtn.pri{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 8px 20px rgba(66,133,244,.35);}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%;max-width:1040px;}
+@media(max-width:760px){.sgrid{grid-template-columns:1fr;}}
+.sbtn{background:#fff;border:1.5px solid var(--lineD);border-radius:26px;padding:24px 22px;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 26px rgba(60,64,67,.1);transition:transform .12s,box-shadow .15s;font-family:'Noto Sans KR';}
+.sbtn:active{transform:scale(.97);}
+.sb-crumb{font-family:'Chakra Petch';font-size:10px;letter-spacing:2.5px;color:#9AA0A6;}
+.sb-h{font-family:'Gothic A1';font-weight:900;font-size:clamp(19px,2.3vw,24px);letter-spacing:-.5px;}
+.sb-p{font-family:'Chakra Petch';font-size:10px;color:var(--subD);letter-spacing:1px;}
+.sb-bar{height:10px;background:#E8EAED;border-radius:999px;overflow:hidden;}
+.sb-bar i{display:block;height:100%;border-radius:999px;}
+.c-reward{font-family:'Chakra Petch';font-size:10px;letter-spacing:1px;color:#9AA0A6;}
+.c-reward b{color:var(--pri);}
+.foot{color:#9AA0A6;}
+.foot b{background:linear-gradient(90deg,#4285F4 0 28%,#EA4335 28% 52%,#FBBC04 52% 76%,#34A853 76% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+#btnUnlockAll{color:#9AA0A6;}
+/* 랭킹 알약 */
+.rk-t{color:#9AA0A6;}
+.rk-p{color:#3C4043;background:#fff;border:1.5px solid var(--lineD);box-shadow:0 3px 10px rgba(60,64,67,.08);}
+.rk-p.gold{border-color:#FBBC04;background:#FEF7E0;box-shadow:0 4px 14px rgba(251,188,4,.3);}
+/* 스테이지 · 학생 */
+#stpage,#stupage{background:var(--pageBg);}
+.sp-top{display:flex;align-items:center;gap:14px;padding:14px 22px;background:#fff;border-bottom:1.5px solid var(--lineD);}
+.btn-back{background:#F1F3F5;color:#3C4043;}
+.sp-crumb{font-family:'Chakra Petch';font-size:11px;letter-spacing:2px;color:#9AA0A6;}
+.sp-crumb em{font-style:normal;color:var(--pri);}
+.sp-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:30px clamp(22px,6vw,80px);overflow-y:auto;}
+.stgh{font-family:'Gothic A1';font-weight:900;font-size:clamp(32px,5.4vw,58px);letter-spacing:-1.5px;line-height:1.1;}
+.stgcap{margin-top:10px;font-size:13.5px;color:var(--subD);}
+.ubtns{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;}
+.ubtn{font-family:'Noto Sans KR';font-weight:800;font-size:15px;color:#3C4043;background:#fff;border:1.5px solid var(--lineD);border-radius:999px;
+  padding:13px 20px;cursor:pointer;display:flex;align-items:center;gap:10px;box-shadow:0 3px 10px rgba(60,64,67,.08);transition:transform .1s,border .15s;}
+.ubtn i{font-style:normal;font-family:'Chakra Petch';font-size:10px;color:#9AA0A6;letter-spacing:1px;}
+.ubtn s{text-decoration:none;font-size:11px;color:#F29900;font-weight:900;}
+.ubtn em{font-style:normal;font-size:11px;opacity:.75;}
+.ubtn.clear{background:#E8F0FE;border-color:#AECBFA;}
+.ubtn.cur{background:var(--pri);border-color:var(--pri);color:#fff;box-shadow:0 8px 20px rgba(66,133,244,.4);}
+.ubtn.cur i{color:#D2E3FC;}
+.ubtn.cur::after{content:"PLAY ▶";font-family:'Chakra Petch';font-size:9px;letter-spacing:1px;color:#fff;}
+.ubtn.locked{opacity:.4;cursor:default;box-shadow:none;}
+.ubtn:not(.locked):active{transform:scale(.96);}
+.spnext{align-self:flex-start;margin-top:30px;}
+.sturow{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;}
+#stuName{background:#fff;border:1.5px solid var(--lineD);border-radius:999px;padding:12px 20px;color:var(--inkD);font-family:'Noto Sans KR';font-size:14px;outline:none;min-width:200px;}
+#stuName:focus{border-color:var(--pri);}
+.stux{font-style:normal;color:#9AA0A6;font-size:12px;padding:2px 4px;}
+/* 게임 · 결과 */
+#game{background:#F8F9FA;}
+.topbar{background:#fff;box-shadow:none;border-bottom:1.5px solid var(--lineD);}
+.prog-bar{background:#E8EAED;}
+.prog-fill{background:linear-gradient(90deg,#4285F4,#EA4335,#FBBC04,#34A853);}
+.score-box .sc{color:var(--pri);}
+.phase-banner{background:linear-gradient(92deg,#4285F4,#5C9CFF);box-shadow:0 8px 22px rgba(66,133,244,.35);}
+#transLabel{color:var(--pri);}
+#smash .word{color:var(--pri);}
+.combo-burst{color:#F29900;}
+#result{background:var(--pageBg);}
+#result h2{color:var(--inkD);}
+#result .stat .vv{color:var(--pri);}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="intro">
+  <canvas id="iCanvas"></canvas>
+  <div id="iFlash"></div>
+  <div id="introBox"></div>
+  <div class="skip">TAP ▸ SKIP</div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen on">
+  <div class="topline"><span>KIMKIJUN ENGLISH — SENTENCE TRAINING ARENA</span><span>HANAM · MISA / 2026</span></div>
+  <div class="cover">
+    <div class="c-mark">문장뽀개기 <span>ARENA</span></div>
+    <div class="c-sub">동사를 찾고 · 꾸밈을 빼고 · 뼈대로 해석한다</div>
+    <div class="live">ARENA IS OPEN — 정확도가 곧 점수다</div>
+    <button class="hbtn" id="btnStu">👤 게스트</button>
+    <button class="hbtn" id="btnBattle" style="display:none">⚔️ 도전장</button>
+  </div>
+  <div class="rankrow" id="rankrow" style="display:none"></div>
+  <div class="sgrid" id="sgrid"></div>
+  <div class="c-reward"><b>SCORE</b> 정답 + · 오답 −5&nbsp;&nbsp;&nbsp;<b>REWARD</b> 유닛 400점 → 상품&nbsp;&nbsp;&nbsp;<b>RANK</b> 주간 TOP 게시판 게시</div>
+  <button id="btnUnlockAll" style="border:none;background:none;color:#A6AFC4;font-size:12px;text-decoration:underline;cursor:pointer;font-family:'Noto Sans KR';padding:6px;">전체 해금 (선생님용)</button>
+  <div class="foot"><b>김기준영어학원</b> · 원장직강 구문 트레이닝</div>
+</div>
+
+<!-- STUDENT PAGE -->
+<div id="stupage" class="screen">
+  <div class="sp-top">
+    <button class="btn-back" id="stuBack">←</button>
+    <span class="sp-crumb">STUDENT / <em>기록은 학생별로 이 패드에 저장됩니다</em></span>
+  </div>
+  <div class="sp-body">
+    <h2 class="stgh" style="color:#6B8AFD">누가 플레이하나요?</h2>
+    <div class="stgcap">학생을 선택하면 클리어 · ★ · 점수가 그 이름으로 이어집니다 — 다음 수업에 이어하기</div>
+    <div class="ubtns" id="stuGrid"></div>
+    <div class="sturow"><input id="stuName" placeholder="새 학생 이름" maxlength="10"><button class="hbtn" id="stuAdd">추가</button></div>
+  </div>
+</div>
+
+<!-- STAGE PAGE -->
+<div id="btOv">
+  <div class="bt-box">
+    <div class="bt-h">⚔️ 도전장</div>
+    <div class="bt-t">같은 💎 보물 문장으로 1:1 대결 — 이기면 상대의 배틀점수 30점을 가져온다 (매주 리셋)</div>
+    <div class="bt-sec" id="btPend"></div>
+    <div class="bt-sec"><div class="bt-t">새 도전 — 상대를 고르세요</div><div id="btOpps" class="ubtns" style="margin-top:10px"></div></div>
+    <button class="hbtn" id="btClose" style="margin-top:6px">닫기</button>
+  </div>
+</div>
+<div id="stpage" class="screen">
+  <div class="sp-top">
+    <button class="btn-back sp-home" id="spBack">← 홈</button>
+    <span class="sp-crumb" id="spCrumb"></span>
+  </div>
+  <div class="sp-body" id="spBody"></div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <div class="topbar">
+    <button class="btn-back" id="btnBack">←</button>
+    <div class="prog-wrap">
+      <div class="prog-label"><span id="setName"></span><span id="progTxt"></span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+    </div>
+    <div class="score-box"><div class="sc" id="scoreTxt">0</div><div class="cb" id="comboTxt"></div></div>
+  </div>
+  <div class="phase-banner" id="banner"><span class="step" id="bStep">STEP 1</span><span id="bTxt"></span></div>
+  <div class="stage" id="stage">
+    <div class="sentence" id="sentence"></div>
+    <div id="ansStructure"></div>
+    <div id="transWrap">
+      <div id="transLabel">해석 완성 — 조사와 어미를 채워라!</div>
+      <div id="transLine"></div>
+      <div id="transHint"></div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div id="smash"><div class="word">뽀개기!</div></div>
+  </div>
+  <div class="controls" id="controls"></div>
+</div>
+
+<!-- RESULT -->
+<div id="result" class="screen">
+  <div class="rstars" id="rStars"></div>
+  <h2 id="rTitle">세트 클리어!</h2>
+  <div class="stat">
+    <div><div class="k">점수</div><div class="vv" id="rScore"></div></div>
+    <div><div class="k">정확도</div><div class="vv" id="rAcc"></div></div>
+    <div><div class="k">최고 기록</div><div class="vv" id="rBest"></div></div>
+  </div>
+  <div id="rReward" style="font-weight:800;color:var(--adv);font-size:16px;"></div>
+  <div style="font-size:12px;color:#A6AFC4;">반 평균·내 위치 비교는 보다앱 연동 후 제공 예정</div>
+  <div style="display:flex;gap:14px;">
+    <button class="abtn next" id="btnRetry">다시 도전</button>
+    <button class="abtn none" id="btnHome">맵으로</button>
+  </div>
+</div>
+
+<script>
+/* ================= DATA =================
+   trans: [{t:"텍스트"} | {b:["정답","허용답"...], h:"힌트"}] — b의 첫 번째가 대표 정답 */
+const SETS=[
+{
+ id:"f1", num:"1형식", name:"뼈대만 남긴다", pattern:"S + V",
+ items:[
+  {tokens:["The","baby","is","sleeping."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[],form:1,
+   trans:[{t:"아기"},{b:["는"],k:"S"},{t:" 자"},{b:["고"],h:"~'고' 있다 (진행)"},{t:" 있"},{b:["다"],k:"E",o:["다","었다","을 것이다"],h:"is sleeping → 현재"},{t:"."}]},
+  {tokens:["Accidents","happen","every","day."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,3],t:"adv"}],form:1,vb:"happen — '일어나다' 1형식 자동사 · 수동태 불가 (was happened ✕)",
+   trans:[{t:"사고"},{b:["는"],k:"S"},{t:" 매일 일어"},{b:["난다"],k:"E",o:["난다","났다","날 것이다"],h:"happen → 현재"},{t:"."}]},
+  {tokens:["My","father","works","at","a","bank."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,
+   trans:[{t:"나의 아버지"},{b:["는"],k:"S"},{t:" 은행"},{b:["에서"],h:"전치사 at → 조사 '에서'"},{t:" 일하"},{b:["신다"],k:"E",o:["신다","셨다","실 것이다"],h:"works → 현재"},{t:"."}]},
+  {tokens:["The","sun","rises","in","the","east."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,
+   trans:[{t:"해"},{b:["는"],k:"S"},{t:" 동쪽"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" "},{b:["뜬다"],k:"E",o:["뜬다","떴다","뜰 것이다"],h:"rises → 현재"},{t:"."}]},
+  {tokens:["He","lives","with","his","grandparents."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 조부모님"},{b:["과","이랑","하고"],h:"with → ~'과' 함께"},{t:" 함께 "},{b:["산다"],k:"E",o:["산다","살았다","살 것이다"],h:"lives → 현재"},{t:"."}]},
+  {tokens:["Prices","vary","from","store","to","store."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,5],t:"adv"}],form:1,gem:1,
+   trans:[{t:"가격"},{b:["은"],k:"S"},{t:" 가게"},{b:["마다"],h:"from A to A → ~'마다'"},{t:" "},{b:["다르다"],k:"E",o:["다르다","달랐다","다를 것이다"],h:"vary → 현재"},{t:"."}]},
+  {tokens:["We","arrived","at","the","airport","early."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"},{r:[5,5],t:"adv"}],form:1,vb:"arrive — 전치사 없이 쓰는 1형식 동사 (장소는 at/in 부사구로)",
+   trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 공항"},{b:["에"],h:"도착 지점 → ~'에'"},{t:" 일찍 도착"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"arrived → 과거"},{t:"."}]},
+  {tokens:["The","meeting","took","place","in","the","library."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"take place — '열리다·일어나다' 1형식 (수동태 ✕)",
+   trans:[{t:"회의"},{b:["는"],k:"S"},{t:" 도서관"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" 열"},{b:["렸다"],k:"E",o:["린다","렸다","릴 것이다"],h:"took place → 과거"},{t:"."}]},
+  {tokens:["The","ticket","prices","increased","last","month."],verb:[3,3],roles:[{r:[0,2],role:"S"}],mods:[{r:[4,5],t:"adv"}],form:1,vb:"increase — 전치사 없이 쓰는 1형식 동사 (늘어나다·오르다)",
+   trans:[{t:"표 가격"},{b:["은"],k:"S"},{t:" 지난달에 올"},{b:["랐다"],k:"E",o:["른다","랐다","를 것이다"],h:"increased → 과거"},{t:"."}]},
+  {tokens:["A","new","problem","arose","during","the","meeting."],verb:[3,3],roles:[{r:[0,2],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"arise — '생기다' 1형식 동사 (arise-arose-arisen)",
+   trans:[{t:"새로운 문제"},{b:["는"],k:"S"},{t:" 회의 중에 생"},{b:["겼다"],k:"E",o:["긴다","겼다","길 것이다"],h:"arose → 과거"},{t:"."}]},
+  {tokens:["The","accident","occurred","near","the","school."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"occur — '일어나다' 1형식 자동사 · 수동태 불가 (was occurred ✕)",
+   trans:[{t:"그 사고"},{b:["는"],k:"S"},{t:" 학교 근처"},{b:["에서"],h:"near → ~'에서' (장소)"},{t:" 일어"},{b:["났다"],k:"E",o:["난다","났다","날 것이다"],h:"occurred → 과거"},{t:"."}]},
+  {tokens:["This","plant","thrives","in","hot","weather."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv"}],form:1,vb:"thrive — '번성하다·잘 자라다' 1형식 동사",
+   trans:[{t:"이 식물"},{b:["은"],k:"S"},{t:" 더운 날씨"},{b:["에서"],h:"전치사 in → 조사 '에서'"},{t:" 잘 "},{b:["자란다"],k:"E",o:["자란다","자랐다","자랄 것이다"],h:"thrives → 현재"},{t:"."}]},
+  {tokens:["Everything","depends","on","your","choice."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,4],t:"adv"}],form:1,gem:1,vb:"depend on — 동사+전치사 한 덩어리 1형식 (~에 달려 있다)",
+   trans:[{t:"모든 것"},{b:["은"],k:"S"},{t:" 너의 선택"},{b:["에"],h:"depend on → ~'에' 달려 있다",w:{"을":"depend on은 '~에 달려 있다'!","를":"depend on은 '~에 달려 있다'!"}},{t:" 달려 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"depends → 현재"},{t:"."}]},
+  {tokens:["The","two","plans","differ","from","each","other."],verb:[3,3],roles:[{r:[0,2],role:"S"}],mods:[{r:[4,6],t:"adv"}],form:1,vb:"differ from — '~와 다르다' 1형식 (3형식 아님!)",
+   trans:[{t:"그 두 계획"},{b:["은"],k:"S"},{t:" 서로 "},{b:["다르다"],k:"E",o:["다르다","달랐다","다를 것이다"],h:"differ → 현재"},{t:"."}]}
+ ]
+},
+{
+ id:"f2", num:"2형식", name:"S = C 를 찾아라", pattern:"S + V + C",
+ items:[
+  {tokens:["She","is","a","nurse."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[],form:2,
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 간호사"},{b:["다"],k:"E",o:["다","였다","일 것이다"],h:"is → 현재"},{t:"."}]},
+  {tokens:["That","sounds","great."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[],form:2,vb:"sound — 감각동사 2형식: 보어엔 형용사! (sounds greatly ✕)",
+   trans:[{t:"그것"},{b:["은"],k:"S"},{t:" 좋게 "},{b:["들린다"],k:"E",o:["들린다","들렸다","들릴 것이다"],h:"sounds → 현재"},{t:"."}]},
+  {tokens:["The","soup","tastes","salty."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,
+   trans:[{t:"그 수프"},{b:["는"],k:"S"},{t:" 짠맛"},{b:["이"],h:"맛'이' 나다"},{t:" "},{b:["난다"],k:"E",o:["난다","났다","날 것이다"],h:"tastes → 현재"},{t:"."}]},
+  {tokens:["The","leaves","turned","red."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,
+   trans:[{t:"잎들"},{b:["은"],k:"S"},{t:" 빨갛게 변"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"turned → 과거"},{t:"."}]},
+  {tokens:["You","look","tired","today."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[{r:[3,3],t:"adv"}],form:2,
+   trans:[{t:"너"},{b:["는"],k:"S"},{t:" 오늘 피곤해 "},{b:["보인다"],k:"E",o:["보인다","보였다","보일 것이다"],h:"look → 현재"},{t:"."}]},
+  {tokens:["The","room","remained","quiet."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,vb:"remain — '~한 상태로 있다' 상태 2형식 (1형식 '남다'와 구별)",
+   trans:[{t:"방"},{b:["은"],k:"S"},{t:" 조용한 상태"},{b:["로"],h:"상태'로' 있다"},{t:" 있"},{b:["었다"],k:"E",o:["다","었다","을 것이다"],h:"remained → 과거"},{t:"."}]},
+  {tokens:["He","became","a","famous","singer."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"C"}],mods:[],form:2,vb:"become — '~이 되다' 변화 2형식의 대표 동사",
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 유명한 가수"},{b:["가"],k:"BC"},{t:" "},{b:["되었다"],k:"E",o:["된다","되었다","될 것이다"],h:"became → 과거"},{t:"."}]},
+  {tokens:["The","rumor","proved","false."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,gem:1,vb:"prove — '~로 판명되다' 판단 2형식 동사 (seem·appear·turn out과 한 묶음)",
+   trans:[{t:"그 소문"},{b:["은"],k:"S"},{t:" 거짓"},{b:["으로"],h:"~'으로' 판명되다"},{t:" 판명"},{b:["되었다"],k:"E",o:["된다","되었다","될 것이다"],h:"proved → 과거"},{t:"."}]},
+  {tokens:["The","milk","went","bad","overnight."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[{r:[4,4],t:"adv"}],form:2,vb:"go — 'go+형용사(나쁜 변화)'면 2형식 (go bad 상하다)",
+   trans:[{t:"우유"},{b:["는"],k:"S"},{t:" 밤사이에 상"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"went bad → 과거"},{t:"."}]},
+  {tokens:["Her","dream","finally","came","true."],verb:[3,3],roles:[{r:[0,1],role:"S"},{r:[4,4],role:"C"}],mods:[{r:[2,2],t:"adv"}],form:2,vb:"come — 'come true 이루어지다'처럼 변화 2형식으로도 쓰인다",
+   trans:[{t:"그녀의 꿈"},{b:["은"],k:"S"},{t:" 마침내 이루어"},{b:["졌다"],k:"E",o:["진다","졌다","질 것이다"],h:"came true → 과거"},{t:"."}]},
+  {tokens:["He","got","angry","at","the","news."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"C"}],mods:[{r:[3,5],t:"adv"}],form:2,vb:"get — 'get+형용사 ~하게 되다' 변화 2형식",
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 그 소식"},{b:["에"],h:"at the news → ~'에' (원인)"},{t:" 화"},{b:["가"],h:"화'가' 나다"},{t:" "},{b:["났다"],k:"E",o:["난다","났다","날 것이다"],h:"got → 과거"},{t:"."}]},
+  {tokens:["The","story","seems","true."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[],form:2,vb:"seem — '~인 것 같다' 판단 2형식 동사",
+   trans:[{t:"그 이야기"},{b:["는"],k:"S"},{t:" 사실인 것 "},{b:["같다"],k:"E",o:["같다","같았다","같을 것이다"],h:"seems → 현재"},{t:"."}]},
+  {tokens:["The","weather","stayed","cold","for","a","week."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"C"}],mods:[{r:[4,6],t:"adv"}],form:2,vb:"stay — '~한 상태로 있다' 상태 2형식 · 보어엔 형용사! (coldly ✕)",
+   trans:[{t:"날씨"},{b:["는"],k:"S"},{t:" 일주일 동안 계속 "},{b:["추웠다"],k:"E",o:["춥다","추웠다","추울 것이다"],h:"stayed → 과거"},{t:"."}]}
+ ]
+},
+{
+ id:"f3", num:"3형식", name:"동사 뒤엔 목적어", pattern:"S + V + O",
+ items:[
+  {tokens:["She","married","a","kind","doctor."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[],form:3,vb:"marry — marry with ✕! 전치사 없이 바로 목적어 (자동사로 착각 1순위)",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 친절한 의사"},{b:["와"],h:"marry O → O'와' 결혼하다 (전치사 없음!)",w:{"를":"영어는 marry+O, 우리말은 '~와'!","을":"우리말은 '~와 결혼하다'!"}},{t:" 결혼"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"married → 과거"},{t:"."}]},
+  {tokens:["We","discussed","the","problem","for","an","hour."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,vb:"discuss — discuss about ✕! 바로 목적어를 받는 3형식",
+   trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 그 문제"},{b:["를"],k:"O"},{t:" 한 시간 동안 논의"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"discussed → 과거"},{t:"."}]},
+  {tokens:["He","entered","the","room","quietly."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,vb:"enter — enter into ✕! 바로 목적어를 받는 3형식",
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 조용히 방"},{b:["에"],h:"enter O → O'에' 들어가다 (전치사 없음!)",w:{"을":"우리말은 '~에 들어가다'!","를":"우리말은 '~에 들어가다'!"}},{t:" "},{b:["들어갔다"],k:"E",o:["들어간다","들어갔다","들어갈 것이다"],h:"entered → 과거"},{t:"."}]},
+  {tokens:["She","answered","my","question","with","a","smile."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 미소로 나의 질문"},{b:["에"],h:"answer O → O'에' 답하다 (전치사 없음!)",w:{"을":"우리말은 '질문에 답하다'!","를":"우리말은 '질문에 답하다'!"}},{t:" 답"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"answered → 과거"},{t:"."}]},
+  {tokens:["My","little","brother","resembles","my","father."],verb:[3,3],roles:[{r:[0,2],role:"S"},{r:[4,5],role:"O"}],mods:[],form:3,vb:"resemble — '~를 닮다' 3형식 (수동태·진행형 ✕)",
+   trans:[{t:"나의 남동생"},{b:["은"],k:"S"},{t:" 아버지"},{b:["를"],k:"O"},{t:" "},{b:["닮았다"],k:"E",o:["닮았다","닮을 것이다","닮곤 했다"],h:"resembles → 현재의 상태(닮았다)"},{t:"."}]},
+  {tokens:["They","put","off","the","game","because","of","the","rain."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[{r:[5,8],t:"adv"}],form:3,
+   trans:[{t:"그들"},{b:["은"],k:"S"},{t:" 비 때문에 경기"},{b:["를"],k:"O"},{t:" 연기"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"put off → 과거"},{t:"."}]},
+  {tokens:["I","finally","reached","the","top","of","the","mountain."],verb:[2,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[{r:[1,1],t:"adv"},{r:[5,7],t:"adj"}],form:3,
+   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 마침내 산"},{b:["의"],h:"(of the mountain) 형용사구 → '~의'"},{t:" 정상"},{b:["에"],h:"reach O → O'에' 도착하다 (전치사 없음!)",w:{"을":"우리말은 '~에 도착하다'!","를":"우리말은 '~에 도착하다'!"}},{t:" 도착"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"reached → 과거"},{t:"."}]},
+  {tokens:["Teens","spend","too","much","money","on","game","items."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[{r:[5,7],t:"adv"}],form:3,
+   trans:[{t:"십대들"},{b:["은"],k:"S"},{t:" 게임 아이템"},{b:["에"],h:"spend O on A → A'에' O를 쓰다"},{t:" 너무 많은 돈"},{b:["을"],k:"O"},{t:" "},{b:["쓴다"],k:"E",o:["쓴다","썼다","쓸 것이다"],h:"spend → 현재"},{t:"."}]},
+  {tokens:["We","attended","the","meeting","yesterday."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,vb:"attend — 전치사 없이 바로 목적어! (attend at ✕) 자동사로 착각하기 쉬운 3형식",
+   trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 어제 그 회의"},{b:["에"],h:"attend O → O'에' 참석하다 (전치사 없음!)",w:{"을":"우리말은 '~에 참석하다'!","를":"우리말은 '~에 참석하다'!"}},{t:" 참석"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"attended → 과거"},{t:"."}]},
+  {tokens:["The","police","approached","the","building","slowly."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,4],role:"O"}],mods:[{r:[5,5],t:"adv"}],form:3,vb:"approach — approach to ✕, 바로 목적어를 받는 3형식",
+   trans:[{t:"경찰"},{b:["은"],k:"S"},{t:" 천천히 그 건물"},{b:["에"],h:"approach O → O'에' 다가가다 (전치사 없음!)",w:{"을":"우리말은 '~에 다가가다'!","를":"우리말은 '~에 다가가다'!"}},{t:" "},{b:["다가갔다"],k:"E",o:["다가간다","다가갔다","다가갈 것이다"],h:"approached → 과거"},{t:"."}]},
+  {tokens:["She","mentioned","the","plan","briefly."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,vb:"mention — mention about ✕, 바로 목적어! (discuss와 한 묶음)",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 그 계획"},{b:["을"],k:"O"},{t:" 짧게 언급"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"mentioned → 과거"},{t:"."}]},
+  {tokens:["The","rain","prevented","us","from","leaving."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,5],t:"adv"}],form:3,gem:1,vb:"prevent O from -ing — 'O가 ~하지 못하게 막다' 방해·금지 3형식 공식",
+   trans:[{t:"비"},{b:["는"],k:"S"},{t:" 우리"},{b:["가"],h:"prevent O from -ing → O'가' ~하지 못하게",w:{"를":"'O가 ~하지 못하게 막다' 틀!","을":"'O가 ~하지 못하게 막다' 틀!"}},{t:" 떠나지 못하게 "},{b:["막았다"],k:"E",o:["막는다","막았다","막을 것이다"],h:"prevented → 과거"},{t:"."}]},
+  {tokens:["The","school","provides","students","with","free","lunch."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,6],t:"adv"}],form:3,vb:"provide O with A — 'O에게 A를 제공하다' 제공 3형식 공식 (supply·present도 동일)",
+   trans:[{t:"학교"},{b:["는"],k:"S"},{t:" 학생들"},{b:["에게","한테"],h:"provide O with A → O'에게' A를 제공"},{t:" 무료 점심"},{b:["을"],h:"with A → A'를' 제공",w:{"과":"with지만 여기선 '~를 제공하다'!","와":"with지만 여기선 '~를 제공하다'!"}},{t:" "},{b:["제공한다"],k:"E",o:["제공한다","제공했다","제공할 것이다"],h:"provides → 현재"},{t:"."}]}
+ ]
+},
+{
+ id:"f4", num:"4형식", name:"에게 · 을/를", pattern:"S + V + IO + DO",
+ items:[
+  {tokens:["My","grandma","told","me","an","interesting","story."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,
+   trans:[{t:"나의 할머니"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 재미있는 이야기"},{b:["를"],k:"O"},{t:" 해 주"},{b:["셨다"],k:"E",o:["신다","셨다","실 것이다"],h:"told → 과거"},{t:"."}]},
+  {tokens:["He","showed","us","his","new","invention."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO"}],mods:[],form:4,
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 우리"},{b:["에게","한테"],k:"IO"},{t:" 자신의 새 발명품"},{b:["을"],k:"O"},{t:" 보여 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"showed → 과거"},{t:"."}]},
+  {tokens:["The","teacher","asked","me","a","difficult","question."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,
+   trans:[{t:"선생님"},{b:["은"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 어려운 질문"},{b:["을"],k:"O"},{t:" 하"},{b:["셨다"],k:"E",o:["신다","셨다","실 것이다"],h:"asked → 과거"},{t:"."}]},
+  {tokens:["My","dad","made","me","a","wooden","chair."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,vb:"make — 4형식 '만들어 주다'(IO+DO) / 5형식 '~하게 만들다'(O+C) — 뒤 구조로 구분!",
+   trans:[{t:"나의 아빠"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 나무 의자"},{b:["를"],k:"O"},{t:" 만들어 "},{b:["주셨다"],k:"E",o:["주신다","주셨다","주실 것이다"],h:"made → 과거"},{t:"."}]},
+  {tokens:["She","sent","her","friend","a","birthday","gift."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 친구"},{b:["에게","한테"],k:"IO"},{t:" 생일 선물"},{b:["을"],k:"O"},{t:" "},{b:["보냈다"],k:"E",o:["보낸다","보냈다","보낼 것이다"],h:"sent → 과거"},{t:"."}]},
+  {tokens:["I","will","lend","you","my","umbrella","tomorrow."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,3],role:"IO"},{r:[4,5],role:"DO"}],mods:[{r:[6,6],t:"adv"}],form:4,
+   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 내일 너"},{b:["에게","한테"],k:"IO"},{t:" 내 우산"},{b:["을"],k:"O"},{t:" "},{b:["빌려줄 것이다"],k:"E",o:["빌려준다","빌려주었다","빌려줄 것이다"],h:"will lend → 미래"},{t:"."}]},
+  {tokens:["The","coach","teaches","children","swimming","on","weekends."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,4],role:"DO"}],mods:[{r:[5,6],t:"adv"}],form:4,
+   trans:[{t:"코치"},{b:["는"],k:"S"},{t:" 주말마다 아이들"},{b:["에게","한테"],k:"IO"},{t:" 수영"},{b:["을"],k:"O"},{t:" "},{b:["가르친다"],k:"E",o:["가르친다","가르쳤다","가르칠 것이다"],h:"teaches → 현재(반복)"},{t:"."}]},
+  {tokens:["She","bought","her","son","new","sneakers."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"IO"},{r:[4,5],role:"DO"}],mods:[],form:4,vb:"buy — 4형식이면 '사 주다' (give·show·send·hand·award와 한 묶음)",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 아들"},{b:["에게","한테"],k:"IO"},{t:" 새 운동화"},{b:["를"],k:"O"},{t:" 사 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"bought → 과거"},{t:"."}]},
+  {tokens:["The","judge","awarded","her","the","first","prize."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,vb:"award — '수여해 주다' 4형식 동사",
+   trans:[{t:"심사위원"},{b:["은"],k:"S"},{t:" 그녀"},{b:["에게","한테"],k:"IO"},{t:" 1등 상"},{b:["을"],k:"O"},{t:" 수여"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"awarded → 과거"},{t:"."}]},
+  {tokens:["He","handed","me","the","salt."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,4],role:"DO"}],mods:[],form:4,vb:"hand — '건네주다' 4형식 동사",
+   trans:[{t:"그"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 소금"},{b:["을"],k:"O"},{t:" 건네"},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"handed → 과거"},{t:"."}]},
+  {tokens:["My","uncle","got","me","a","concert","ticket."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"IO"},{r:[4,6],role:"DO"}],mods:[],form:4,vb:"get — 4형식이면 '구해 주다'",
+   trans:[{t:"나의 삼촌"},{b:["은"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 콘서트 표"},{b:["를"],k:"O"},{t:" 구해 "},{b:["주셨다"],k:"E",o:["주신다","주셨다","주실 것이다"],h:"got → 과거"},{t:"."}]},
+  {tokens:["She","found","him","a","nice","seat."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO"}],mods:[],form:4,gem:1,vb:"find — 4형식 '찾아 주다' / 5형식 'O가 ~임을 알다' — 뒤 구조(IO+DO인가, O=C인가)로 구분!",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 그"},{b:["에게","한테"],k:"IO"},{t:" 좋은 자리"},{b:["를"],k:"O"},{t:" 찾아 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"found → 과거"},{t:"."}]}
+ ]
+},
+{
+ id:"f5", num:"5형식", name:"O와 OC의 관계", pattern:"S + V + O + OC",
+ items:[
+  {tokens:["The","news","made","everyone","happy."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,vb:"make — O 뒤에 보어(happy)가 오면 5형식 '~하게 만들다'",
+   trans:[{t:"그 소식"},{b:["은"],k:"S"},{t:" 모두"},{b:["를"],k:"O"},{t:" 행복하게 "},{b:["만들었다"],k:"E",o:["만든다","만들었다","만들 것이다"],h:"made → 과거"},{t:"."}]},
+  {tokens:["People","call","the","lion","the","king","of","animals."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,5],role:"OC"}],mods:[{r:[6,7],t:"adj"}],form:5,vb:"call — 'O를 C라고 부르다' 5형식",
+   trans:[{t:"사람들"},{b:["은"],k:"S"},{t:" 사자"},{b:["를"],k:"O"},{t:" 동물"},{b:["의"],h:"(of animals) 형용사구 → '~의'",w:{"을":"of는 '~의'로 붙여!","를":"of는 '~의'로 붙여!"}},{t:" 왕"},{b:["이라고"],h:"call O C → C'(이)라고' 부르다",w:{"을":"부르는 이름 뒤엔 ~(이)라고!","를":"부르는 이름 뒤엔 ~(이)라고!"}},{t:" "},{b:["부른다"],k:"E",o:["부른다","불렀다","부를 것이다"],h:"call → 현재"},{t:"."}]},
+  {tokens:["We","found","the","box","empty."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,
+   trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 그 상자"},{b:["가"],h:"find O C → O'가' C임을 알다",w:{"를":"'O가 ~임을 알았다' 틀!","을":"'O가 ~임을 알았다' 틀!"}},{t:" 비어 있음을 "},{b:["알았다"],k:"E",o:["안다","알았다","알 것이다"],h:"found → 과거"},{t:"."}]},
+  {tokens:["My","parents","want","me","to","be","a","doctor."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,7],role:"OC"}],mods:[],form:5,vb:"want O to V — to V 보어 5형식의 대표 동사",
+   trans:[{t:"나의 부모님"},{b:["은"],k:"S"},{t:" 내"},{b:["가"],h:"want O to V → O'가' ~하기를",w:{"를":"COREA형: 'O가 ~하기를'!","을":"COREA형: 'O가 ~하기를'!"}},{t:" 의사가 되기"},{b:["를"],k:"O"},{t:" "},{b:["원하신다"],k:"E",o:["원하신다","원하셨다","원하실 것이다"],h:"want → 현재"},{t:"."}]},
+  {tokens:["The","doctor","advised","him","to","exercise","every","day."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,7],role:"OC"}],mods:[],form:5,
+   trans:[{t:"의사"},{b:["는"],k:"S"},{t:" 그"},{b:["에게","한테"],k:"IO",h:"advise O to V → O'에게' ~하라고"},{t:" 매일 운동하라"},{b:["고"],h:"~하라'고' 권하다"},{t:" 권"},{b:["했다"],k:"E",o:["한다","했다","할 것이다"],h:"advised → 과거"},{t:"."}]},
+  {tokens:["Mom","made","me","clean","my","room."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,vb:"make — 사역동사: make O + 동사원형 (~하게 시키다)",
+   trans:[{t:"엄마"},{b:["는"],k:"S"},{t:" 내"},{b:["가"],h:"사역 make O V → O'가' ~하게 하다",w:{"를":"사역: 'O가 ~하게' 하다!","을":"사역: 'O가 ~하게' 하다!"}},{t:" 방"},{b:["을"],k:"O"},{t:" 청소하게 하"},{b:["셨다"],k:"E",o:["신다","셨다","실 것이다"],h:"made → 과거"},{t:"."}]},
+  {tokens:["I","heard","someone","call","my","name","last","night."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[{r:[6,7],t:"adv"}],form:5,vb:"hear — 지각동사: hear O + 동사원형/-ing",
+   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 어젯밤 누군가"},{b:["가"],h:"지각 hear O V → O'가' ~하는 것을"},{t:" 내 이름"},{b:["을"],k:"O"},{t:" 부르는 것을 "},{b:["들었다"],k:"E",o:["듣는다","들었다","들을 것이다"],h:"heard → 과거"},{t:"."}]},
+  {tokens:["This","app","helps","students","study","English."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,5],role:"OC"}],mods:[],form:5,vb:"help — help O (to) V: to를 써도 되고 빼도 되는 준사역동사",
+   trans:[{t:"이 앱"},{b:["은"],k:"S"},{t:" 학생들"},{b:["이"],h:"help O V → O'이/가' ~하도록"},{t:" 영어"},{b:["를"],k:"O"},{t:" 공부하도록 "},{b:["돕는다"],k:"E",o:["돕는다","도왔다","도울 것이다"],h:"helps → 현재"},{t:"."}]},
+  {tokens:["We","consider","him","a","true","leader."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,vb:"consider — 'O를 C로 여기다' 5형식 (think·believe와 한 묶음)",
+   trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 그"},{b:["를"],k:"O"},{t:" 진정한 지도자"},{b:["로"],h:"consider O C → C'로' 여기다",w:{"를":"여기는 내용 앞엔 '~로'!","을":"여기는 내용 앞엔 '~로'!"}},{t:" "},{b:["여긴다"],k:"E",o:["여긴다","여겼다","여길 것이다"],h:"consider → 현재"},{t:"."}]},
+  {tokens:["They","named","the","baby","Mina."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,vb:"name — 'O를 C라고 이름 짓다' 5형식 (call과 한 묶음)",
+   trans:[{t:"그들"},{b:["은"],k:"S"},{t:" 아기"},{b:["를"],k:"O"},{t:" 미나"},{b:["라고"],h:"name O C → C'(이)라고' 이름 짓다",w:{"를":"이름 뒤엔 ~(이)라고!","을":"이름 뒤엔 ~(이)라고!"}},{t:" 이름 "},{b:["지었다"],k:"E",o:["짓는다","지었다","지을 것이다"],h:"named → 과거"},{t:"."}]},
+  {tokens:["The","teacher","allowed","us","to","use","phones."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,6],role:"OC"}],mods:[],form:5,vb:"allow O to V — to V 보어를 쓰는 5형식 (want·expect·advise·tell과 한 묶음)",
+   trans:[{t:"선생님"},{b:["은"],k:"S"},{t:" 우리"},{b:["가"],h:"allow O to V → O'가' ~하도록",w:{"를":"'O가 ~하도록 허락' 틀!","을":"'O가 ~하도록 허락' 틀!"}},{t:" 휴대폰"},{b:["을"],k:"O"},{t:" 쓰도록 허락"},{b:["하셨다"],k:"E",o:["하신다","하셨다","하실 것이다"],h:"allowed → 과거"},{t:"."}]},
+  {tokens:["She","let","me","use","her","laptop."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"},{r:[3,5],role:"OC"}],mods:[],form:5,vb:"let — 사역동사: let O + 동사원형 (let O to V ✕)",
+   trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 내"},{b:["가"],h:"사역 let O V → O'가' ~하게 해 주다",w:{"를":"사역: 'O가 ~하게' 해 주다!","을":"사역: 'O가 ~하게' 해 주다!"}},{t:" 자기 노트북"},{b:["을"],k:"O"},{t:" 쓰게 해 "},{b:["주었다"],k:"E",o:["준다","주었다","줄 것이다"],h:"let → 과거"},{t:"."}]},
+  {tokens:["I","found","the","book","easy."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,gem:1,vb:"found the book easy(5형식: 쉽다는 걸 알았다) ≠ found the book easily(3형식: 쉽게 찾았다) — 보어 자리엔 형용사!",
+   trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그 책"},{b:["이"],h:"find O C → O'이/가' C임을 알다",w:{"을":"'O가 ~임을 알았다' 틀!","를":"'O가 ~임을 알았다' 틀!"}},{t:" 쉽다는 것을 "},{b:["알았다"],k:"E",o:["안다","알았다","알 것이다"],h:"found → 과거"},{t:"."}]}
+ ]
+}
+];
+/* 조사 규칙 (LAST SPURT 설계서 · 우리말 어순 공식)
+   k:"S"  주절 주어 → 은/는 (종속절 주어 S′는 이/가 — L5 절 단원에서 사용 예정)
+   k:"BC" 되다·아니다 앞 보어 → 이/가 */
+function genW(bk){
+  const w={};
+  if(bk.k==="S"){
+    w["이"]=w["가"]="주절의 주어는 은/는! (이/가는 종속절 S′)";
+    if(bk.ans[0]==="는") w["은"]="받침이 없으니 '는'!";
+    if(bk.ans[0]==="은") w["는"]="받침이 있으니 '은'!";
+    if(!bk.h) bk.h="주절 주어 → 은/는";
+  }else if(bk.k==="SP"){
+    w["은"]=w["는"]="종속절 주어 S′는 이/가!";
+    if(bk.ans[0]==="가") w["이"]="받침이 없으니 '가'!";
+    if(bk.ans[0]==="이") w["가"]="받침이 있으니 '이'!";
+    if(!bk.h) bk.h="종속절 주어 S′ → 이/가";
+  }else if(bk.k==="O"){
+    w["이"]=w["가"]=w["은"]=w["는"]="목적어는 을/를!";
+    if(bk.ans[0]==="를") w["을"]="받침이 없으니 '를'!";
+    if(bk.ans[0]==="을") w["를"]="받침이 있으니 '을'!";
+    if(!bk.h) bk.h="목적어 → 을/를";
+  }else if(bk.k==="IO"){
+    w["을"]=w["를"]=w["이"]=w["가"]=w["은"]=w["는"]="받는 사람(IO) → ~에게!";
+    if(!bk.h) bk.h="간접목적어 → ~에게";
+  }else if(bk.k==="BC"){
+    w["은"]=w["는"]="되다·아니다 앞 보어는 이/가!";
+    if(bk.ans[0]==="가") w["이"]="받침이 없으니 '가'!";
+    if(bk.ans[0]==="이") w["가"]="받침이 있으니 '이'!";
+    if(!bk.h) bk.h="되다 앞 보어 → 이/가";
+  }
+  return w;
+}
+const JOSA_BASE=["이","가","은","는","을","를","에","에서"];
+/* ===== 전치사 아레나 (Stage 3) — A 핵심 10은 설계서 확정, B·C·구전치사는 기본안(검수 후 교체 가능) ===== */
+const PREP_SETS=[
+{id:"pA",kind:"prep",num:"전치사 A",name:"핵심 10",desc:"of·in·for·to·with·on·at·by·from·as",need:null,items:[
+ {en:"of the table",n:"탁자",a:"의",d:["에서","에게","처럼"]},
+ {en:"the king of animals",n:"동물",a:"의",d:["에게","과 함께","처럼"]},
+ {en:"in the library",n:"도서관",a:"에서",d:["의","에게","까지"]},
+ {en:"in the box",n:"상자",a:" 안에",d:["에게","처럼","부터"]},
+ {en:"for two hours",n:"두 시간",a:" 동안",d:[" 때문에","의"," 전에"]},
+ {en:"for your health",n:"건강",a:"을 위해",d:[" 동안","에서","처럼"]},
+ {en:"to the station",n:"역",a:"으로",d:["에게","의","에서"]},
+ {en:"to my friend",n:"친구",a:"에게",d:["으로","과 함께","의"]},
+ {en:"with my friend",n:"친구",a:"와 함께",d:["에게","의","으로"]},
+ {en:"with a pen",n:"펜",a:"을 사용해서",d:["과 함께","의"," 없이"]},
+ {en:"a girl with long hair",n:"긴 머리",a:"를 가진",d:["와 함께","를 사용해서","처럼"]},
+ {en:"on the desk",n:"책상",a:" 위에",d:[" 아래에","에게","의"]},
+ {en:"on Sunday",n:"일요일",a:"에",d:[" 위에"," 동안","부터"]},
+ {en:"at the bus stop",n:"버스 정류장",a:"에서",d:["의"," 위에","처럼"]},
+ {en:"at 7 o'clock",n:"7시",a:"에",d:["까지","부터"," 동안"]},
+ {en:"by bus",n:"버스",a:"로",d:[" 옆에","까지","에서"]},
+ {en:"by Friday",n:"금요일",a:"까지(완료)",d:["로"," 옆에","까지(계속)"]},
+ {en:"from Seoul",n:"서울",a:"에서",d:["으로","의","처럼"]},
+ {en:"from 9 a.m.",n:"오전 9시",a:"부터",d:["까지","에"," 동안"]},
+ {en:"as a teacher",n:"교사",a:"로서",d:["처럼","에게","와 함께"]}
+]},
+{id:"pB",kind:"prep",num:"전치사 B",name:"중요 8 (기본안)",desc:"about·during·after·before·between·through·without·like",need:"pA",items:[
+ {en:"about the problem",n:"그 문제",a:"에 관해",d:["를 위해","에서"," 때문에"]},
+ {en:"during the vacation",n:"방학",a:" 동안",d:[" 전에"," 후에","부터"]},
+ {en:"after lunch",n:"점심",a:" 후에",d:[" 전에"," 동안","까지"]},
+ {en:"before the test",n:"시험",a:" 전에",d:[" 후에"," 동안","에서"]},
+ {en:"between the two buildings",n:"두 건물",a:" 사이에",d:[" 위에"," 뒤에"," 근처에"]},
+ {en:"through the tunnel",n:"터널",a:"을 통과해",d:["을 따라"," 위로"," 근처에"]},
+ {en:"without water",n:"물",a:" 없이",d:["과 함께","을 사용해서"," 때문에"]},
+ {en:"like a bird",n:"새",a:"처럼",d:["로서","에게","의"]}
+]},
+{id:"pC",kind:"prep",num:"전치사 C",name:"인식 12 (기본안)",desc:"against·across·along·around·behind·above·below·beyond·within·toward·until·near",need:"pB",items:[
+ {en:"against the champion",n:"챔피언",a:"에 맞서",d:["를 위해","와 함께"," 덕분에"]},
+ {en:"across the street",n:"길",a:"을 건너",d:["을 따라","을 통과해"," 근처에"]},
+ {en:"along the river",n:"강",a:"을 따라",d:["을 건너"," 사이에","을 넘어"]},
+ {en:"around the park",n:"공원",a:" 주위를",d:["을 건너"," 아래에"," 안에"]},
+ {en:"behind the door",n:"문",a:" 뒤에",d:[" 앞에"," 위에"," 사이에"]},
+ {en:"above the clouds",n:"구름",a:" 위에",d:[" 아래에"," 사이에"," 근처에"]},
+ {en:"below the knee",n:"무릎",a:" 아래에",d:[" 위에"," 뒤에"," 안에"]},
+ {en:"beyond my ability",n:"내 능력",a:"을 넘어서는",d:["을 따라","에 맞서"," 이내에"]},
+ {en:"within a week",n:"일주일",a:" 이내에",d:[" 후에","부터"," 동안"]},
+ {en:"toward the exit",n:"출구",a:" 쪽으로",d:["에서","까지"," 뒤에"]},
+ {en:"until midnight",n:"자정",a:"까지(계속)",d:["까지(완료)","에","부터"]},
+ {en:"near the school",n:"학교",a:" 근처에",d:[" 안에"," 위에","을 따라"]}
+]},
+{id:"pG",kind:"prep",num:"구전치사",name:"덩어리 전치사 (기본안)",desc:"because of·due to·according to…",need:"pC",items:[
+ {en:"because of the rain",n:"비",a:" 때문에",d:[" 덕분에","에도 불구하고"," 대신에"]},
+ {en:"due to the fog",n:"안개",a:" 때문에",d:[" 덕분에","에 따르면"," 이내에"]},
+ {en:"according to the news",n:"뉴스",a:"에 따르면",d:[" 때문에","에도 불구하고","와 같은"]},
+ {en:"instead of coffee",n:"커피",a:" 대신에",d:[" 때문에"," 덕분에","와 같은"]},
+ {en:"thanks to your help",n:"너의 도움",a:" 덕분에",d:[" 때문에"," 대신에","에 맞서"]},
+ {en:"in spite of the pain",n:"통증",a:"에도 불구하고",d:[" 때문에"," 덕분에","에 따르면"]},
+ {en:"such as apples",n:"사과",a:"와 같은",d:["에 따르면"," 대신에"," 덕분에"]},
+ {en:"in front of the gate",n:"정문",a:" 앞에",d:[" 뒤에"," 사이에"," 위에"]}
+]}
+];
+/* ===== STEP 2-5: 문장 속 전치사 (괄호 → 구 해석 선택) ===== */
+const PS_SET={id:"pS",num:"전치사 실전",name:"문장 속에서 해석",pattern:"괄호 + 구 해석",items:[
+ {tokens:["He","cut","the","paper","with","scissors."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,5],t:"adv",ko:"가위를 사용해서",dk:["가위와 함께","가위 없이"]}],form:3,
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 가위"},{b:["로"],h:"with(도구) → ~로"},{t:" 종이"},{b:["를"],k:"O"},{t:" "},{b:["잘랐다"],k:"E",o:["자른다","잘랐다","자를 것이다"],h:"cut(과거) → 잘랐다"},{t:"."}]},
+ {tokens:["The","boy","with","blue","eyes","is","my","cousin."],verb:[5,5],roles:[{r:[0,1],role:"S"},{r:[6,7],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"파란 눈을 가진",dk:["파란 눈과 함께","파란 눈을 사용해서"]}],form:2,
+  trans:[{t:"파란 눈을 가진 소년"},{b:["은"],k:"S"},{t:" 내 사촌"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["We","waited","for","the","bus","for","twenty","minutes."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[{r:[5,7],t:"adv",ko:"20분 동안",dk:["20분을 위해","20분 전에"]}],form:3,
+  trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 20분 동안 버스"},{b:["를"],k:"O",h:"wait for → '~을' 기다리다 (1형식 착각 금지!)"},{t:" "},{b:["기다렸다"],k:"E",o:["기다린다","기다렸다","기다릴 것이다"],h:"waited → 과거"},{t:"."}]},
+ {tokens:["She","made","a","doll","for","her","little","sister."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adv",ko:"여동생을 위해",dk:["여동생 동안","여동생에게서"]}],form:3,
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 여동생"},{b:["을 위해"],h:"for → ~을 위해"},{t:" 인형"},{b:["을"],k:"O"},{t:" "},{b:["만들었다"],k:"E",o:["만든다","만들었다","만들 것이다"],h:"made → 과거"},{t:"."}]},
+ {tokens:["The","man","stood","by","the","window","for","a","while."],verb:[2,2],roles:[{r:[0,1],role:"S"}],mods:[{r:[3,5],t:"adv",ko:"창문 옆에",dk:["창문까지","창문으로"]},{r:[6,8],t:"adv",ko:"잠시 동안",dk:["잠시를 위해","잠시 후에"]}],form:1,
+  trans:[{t:"그 남자"},{b:["는"],k:"S"},{t:" 잠시 동안 창문 옆"},{b:["에"],h:"by(옆) → ~옆에"},{t:" 서 "},{b:["있었다"],k:"E",o:["있다","있었다","있을 것이다"],h:"stood → 과거"},{t:"."}]},
+ {tokens:["People","in","the","small","village","live","by","farming."],verb:[5,5],roles:[{r:[0,0],role:"S"}],mods:[{r:[1,4],t:"adj",tgt:[0,0],ko:"작은 마을에 사는",dk:["작은 마을에서","작은 마을과 함께"]},{r:[6,7],t:"adv",ko:"농사로(수단)",dk:["농사 옆에","농사까지"]}],form:1,
+  trans:[{t:"작은 마을에 사는 사람들"},{b:["은"],k:"S"},{t:" 농사"},{b:["로"],h:"by(수단) → ~로"},{t:" "},{b:["살아간다"],k:"E",o:["살아간다","살아갔다","살아갈 것이다"],h:"live → 현재"},{t:"."}]}
+]};
+/* ===== STEP 3: 문장의 확장 ===== */
+const CLAUSE_SETS=[
+{id:"c1",num:"명사절",name:"[ ] 뼈대가 된 절",pattern:"[that / what ...]",items:[
+ {tokens:["I","think","that","she","is","honest."],verb:[1,1],sv:[[4,4]],roles:[{r:[0,0],role:"S"},{r:[2,5],role:"O",cl:"n"}],mods:[],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그녀"},{b:["가"],k:"SP"},{t:" 정직하다"},{b:["고"],h:"~하다'고' 생각하다"},{t:" 생각"},{b:["한다"],k:"E",o:["한다","했다","할 것이다"],h:"think → 현재"},{t:"."}]},
+ {tokens:["He","knows","that","the","earth","moves","around","the","sun."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,8],role:"O",cl:"n"}],mods:[],form:3,
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 지구"},{b:["가"],k:"SP"},{t:" 태양 주위를 돈다는 것"},{b:["을"],k:"O"},{t:" "},{b:["안다"],k:"E",o:["안다","알았다","알 것이다"],h:"knows → 현재"},{t:"."}]},
+ {tokens:["I","hope","that","you","will","pass","the","test."],verb:[1,1],sv:[[4,5]],roles:[{r:[0,0],role:"S"},{r:[2,7],role:"O",cl:"n"}],mods:[],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 네"},{b:["가"],k:"SP"},{t:" 시험에 합격하기"},{b:["를"],k:"O"},{t:" "},{b:["바란다"],k:"E",o:["바란다","바랐다","바랄 것이다"],h:"hope → 현재"},{t:"."}]},
+ {tokens:["What","he","said","was","true."],verb:[3,3],sv:[[2,2]],roles:[{r:[0,2],role:"S",cl:"n"},{r:[4,4],role:"C"}],mods:[],form:2,gem:1,
+  trans:[{t:"그"},{b:["가"],k:"SP"},{t:" 말한 것"},{b:["은"],k:"S"},{t:" "},{b:["사실이었다"],k:"E",o:["사실이다","사실이었다","사실일 것이다"],h:"was → 과거"},{t:"."}]}
+]},
+{id:"c1w",num:"의문사절",name:"[ ] ~인지/~하는지",pattern:"[의문사+S′+V′] 통째로 명사",items:[
+ {tokens:["I","don't","know","where","she","lives."],verb:[1,2],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[3,5],role:"O",cl:"n"}],mods:[],form:3,vb:"know의 목적어 자리에 [의문사절]이 통째로 들어간 3형식",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그녀"},{b:["가"],k:"SP"},{t:" 어디에 사는지 "},{b:["모른다"],k:"E",o:["모른다","몰랐다","모를 것이다"],h:"don't know → 현재"},{t:"."}]},
+ {tokens:["Nobody","knows","why","he","left","early."],verb:[1,1],sv:[[4,4]],roles:[{r:[0,0],role:"S"},{r:[2,5],role:"O",cl:"n"}],mods:[],form:3,vb:"[why+S′+V′] 의문사절 = knows의 목적어",
+  trans:[{t:"아무도 그"},{b:["가"],k:"SP"},{t:" 왜 일찍 떠났는지 모"},{b:["른다"],k:"E",o:["른다","를 것이다","르곤 했다"],h:"knows → 현재 (nobody knows = 아무도 모른다)"},{t:"."}]},
+ {tokens:["What","matters","is","your","effort."],verb:[2,2],sv:[[1,1]],roles:[{r:[0,1],role:"S",cl:"n"},{r:[3,4],role:"C"}],mods:[],form:2,gem:1,vb:"what절이 주어가 된 2형식 — what = '~하는 것'",
+  trans:[{t:"중요한 것"},{b:["은"],k:"S"},{t:" 너의 노력"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["She","asked","me","what","I","wanted."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"IO"},{r:[3,5],role:"DO",cl:"n"}],mods:[],form:4,vb:"ask — 4형식: IO에게 + [의문사절]을 묻다",
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 나"},{b:["에게","한테"],k:"IO"},{t:" 내"},{b:["가"],k:"SP"},{t:" 무엇을 원하는지 "},{b:["물었다"],k:"E",o:["묻는다","물었다","물을 것이다"],h:"asked → 과거"},{t:"."}]},
+ {tokens:["I","wonder","if","the","store","is","open."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,6],role:"O",cl:"n"}],mods:[],form:3,vb:"if/whether절 = '~인지 (아닌지)' 명사절",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 가게"},{b:["가"],k:"SP"},{t:" 열려 있는지 "},{b:["궁금하다"],k:"E",o:["궁금하다","궁금했다","궁금할 것이다"],h:"wonder → 현재"},{t:"."}]}
+]},
+{id:"c2",num:"관계대명사절",name:"( ) 명사를 꾸미는 절",pattern:"수식 대상 찾기",items:[
+ {tokens:["I","have","a","friend","who","lives","in","Busan."],verb:[1,1],sv:[[5,5]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"부산에 사는",dk:["부산에 살기 때문에","부산에 살 때"]}],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 부산"},{b:["에"],h:"in Busan → 부산'에'"},{t:" 사는 친구"},{b:["가"],h:"have → '~가 있다'",w:{"를":"우리말은 '친구가 있다'!","을":"우리말은 '친구가 있다'!"}},{t:" "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"have → 현재"},{t:"."}]},
+ {tokens:["The","cake","which","she","made","was","delicious."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"그녀가 만든",dk:["그녀가 만들 때","그녀가 만들었기 때문에"]}],form:2,gem:1,
+  trans:[{t:"그녀"},{b:["가"],k:"SP"},{t:" 만든 케이크"},{b:["는"],k:"S"},{t:" "},{b:["맛있었다"],k:"E",o:["맛있다","맛있었다","맛있을 것이다"],h:"was → 과거"},{t:"."}]},
+ {tokens:["This","is","the","book","that","I","bought","yesterday."],verb:[1,1],sv:[[6,6]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"내가 어제 산",dk:["내가 어제 샀기 때문에","내가 어제 살 때"]}],form:2,
+  trans:[{t:"이것"},{b:["은"],k:"S"},{t:" 내"},{b:["가"],k:"SP"},{t:" 어제 산 책"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["The","girl","who","is","wearing","a","blue","cap","is","my","sister."],verb:[8,8],sv:[[3,4]],roles:[{r:[0,1],role:"S"},{r:[9,10],role:"C"}],mods:[{r:[2,7],t:"adj",tgt:[0,1],ko:"파란 모자를 쓰고 있는",dk:["파란 모자를 쓸 때","파란 모자 때문에"]}],form:2,
+  trans:[{t:"파란 모자를 쓰고 있는 소녀"},{b:["는"],k:"S"},{t:" 내 여동생"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]}
+]},
+{id:"c2b",num:"관계부사절",name:"( ) 장소·시간·이유를 꾸미는 절",pattern:"where · when · why",items:[
+ {tokens:["This","is","the","place","where","we","first","met."],verb:[1,1],sv:[[7,7]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"우리가 처음 만난",dk:["우리가 처음 만났을 때","우리가 처음 만나서"]}],form:2,vb:"where절 — 장소 명사(the place)를 꾸미는 형용사절",
+  trans:[{t:"이곳"},{b:["은"],k:"S"},{t:" 우리"},{b:["가"],k:"SP"},{t:" 처음 만난 장소"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["I","remember","the","day","when","we","won","the","game."],verb:[1,1],sv:[[6,6]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,8],t:"adj",tgt:[2,3],ko:"우리가 경기에서 이긴",dk:["우리가 경기에서 이길 때","우리가 이겼기 때문에"]}],form:3,vb:"when절 — 시간 명사(the day)를 꾸미는 형용사절 (부사절 when과 구별!)",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 우리"},{b:["가"],k:"SP"},{t:" 경기에서 이긴 날"},{b:["을"],k:"O"},{t:" "},{b:["기억한다"],k:"E",o:["기억한다","기억했다","기억할 것이다"],h:"remember → 현재"},{t:"."}]},
+ {tokens:["I","know","the","reason","why","she","was","angry."],verb:[1,1],sv:[[6,6]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,7],t:"adj",tgt:[2,3],ko:"그녀가 화가 난",dk:["그녀가 화가 나서","그녀가 화가 날 때"]}],form:3,vb:"why절 — 이유 명사(the reason)를 꾸미는 형용사절",
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 그녀"},{b:["가"],k:"SP"},{t:" 화가 난 이유"},{b:["를"],k:"O"},{t:" "},{b:["안다"],k:"E",o:["안다","알았다","알 것이다"],h:"know → 현재"},{t:"."}]},
+ {tokens:["The","hotel","where","we","stayed","was","clean."],verb:[5,5],sv:[[4,4]],roles:[{r:[0,1],role:"S"},{r:[6,6],role:"C"}],mods:[{r:[2,4],t:"adj",tgt:[0,1],ko:"우리가 묵었던",dk:["우리가 묵을 때","우리가 묵어서"]}],form:2,gem:1,vb:"주어(The hotel) 바로 뒤에 where절이 끼어든 형태 — V는 절 밖의 was!",
+  trans:[{t:"우리"},{b:["가"],k:"SP"},{t:" 묵었던 호텔"},{b:["은"],k:"S"},{t:" "},{b:["깨끗했다"],k:"E",o:["깨끗하다","깨끗했다","깨끗할 것이다"],h:"was → 과거"},{t:"."}]}
+]},
+{id:"c3",num:"부사절",name:"〈 〉 시간·조건·이유·양보",pattern:"접속사절 괄호",items:[
+ {tokens:["When","the","rain","stopped,","we","went","outside."],verb:[5,5],sv:[[3,3]],roles:[{r:[4,4],role:"S"}],mods:[{r:[0,3],t:"adv",ko:"비가 그쳤을 때",dk:["비가 그치면","비가 그쳤기 때문에"]},{r:[6,6],t:"adv"}],form:1,
+  trans:[{t:"비"},{b:["가"],k:"SP"},{t:" 그쳤을 때, 우리"},{b:["는"],k:"S"},{t:" 밖으로 "},{b:["나갔다"],k:"E",o:["나간다","나갔다","나갈 것이다"],h:"went → 과거"},{t:"."}]},
+ {tokens:["If","you","press","this","button,","the","door","will","open."],verb:[7,8],sv:[[2,2]],roles:[{r:[5,6],role:"S"}],mods:[{r:[0,4],t:"adv",ko:"네가 이 버튼을 누르면",dk:["네가 이 버튼을 눌렀을 때","네가 이 버튼을 눌러서"]}],form:1,
+  trans:[{t:"네"},{b:["가"],k:"SP"},{t:" 이 버튼"},{b:["을"],k:"O"},{t:" 누르면, 문"},{b:["은"],k:"S"},{t:" "},{b:["열릴 것이다"],k:"E",o:["열린다","열렸다","열릴 것이다"],h:"will → 미래 (조건절 press는 현재시제!)"},{t:"."}]},
+ {tokens:["Because","he","was","sick,","he","stayed","home","all","day."],verb:[5,5],sv:[[2,2]],roles:[{r:[4,4],role:"S"}],mods:[{r:[0,3],t:"adv",ko:"그가 아팠기 때문에",dk:["그가 아플 때","그가 아프다면"]},{r:[6,6],t:"adv"},{r:[7,8],t:"adv"}],form:1,
+  trans:[{t:"그"},{b:["가"],k:"SP"},{t:" 아팠기 때문에, 그"},{b:["는"],k:"S"},{t:" 하루 종일 집에 "},{b:["머물렀다"],k:"E",o:["머문다","머물렀다","머물 것이다"],h:"stayed → 과거"},{t:"."}]},
+ {tokens:["Although","the","test","was","hard,","she","got","a","perfect","score."],verb:[6,6],sv:[[3,3]],roles:[{r:[5,5],role:"S"},{r:[7,9],role:"O"}],mods:[{r:[0,4],t:"adv",ko:"시험이 어려웠지만",dk:["시험이 어려웠기 때문에","시험이 어려울 때"]}],form:3,gem:1,
+  trans:[{t:"시험"},{b:["이"],k:"SP"},{t:" 어려웠지만, 그녀"},{b:["는"],k:"S"},{t:" 만점"},{b:["을"],k:"O"},{t:" "},{b:["받았다"],k:"E",o:["받는다","받았다","받을 것이다"],h:"got → 과거"},{t:"."}]}
+]},
+{id:"c4",num:"도치·There",name:"주어가 뒤로 간 문장",pattern:"실제 어순대로 라벨",items:[
+ {tokens:["Here","comes","the","bus."],verb:[1,1],roles:[{r:[2,3],role:"S"}],mods:[{r:[0,0],t:"adv"}],form:1,
+  trans:[{t:"여기 버스"},{b:["가"],h:"도치 문장의 주어(신정보) → 이/가",w:{"는":"도치·There 주어는 이/가!","은":"도치·There 주어는 이/가!"}},{t:" "},{b:["온다"],k:"E",o:["온다","왔다","올 것이다"],h:"comes → 현재"},{t:"."}]},
+ {tokens:["There is","a","small","park","near","my","house."],verb:[0,0],roles:[{r:[1,3],role:"S"}],mods:[{r:[4,6],t:"adv",ko:"내 집 근처에",dk:["내 집의","내 집까지"]}],form:1,
+  trans:[{t:"내 집 근처에 작은 공원"},{b:["이"],h:"There is S → S'이/가' 있다",w:{"은":"There is S → S가 있다!","는":"There is S → S가 있다!"}},{t:" "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["On","the","hill","stands","an","old","tree."],verb:[3,3],roles:[{r:[4,6],role:"S"}],mods:[{r:[0,2],t:"adv",ko:"언덕 위에",dk:["언덕의","언덕을 따라"]}],form:1,gem:1,
+  trans:[{t:"언덕 위에 오래된 나무"},{b:["가"],h:"도치 주어 → 이/가"},{t:" 서 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"stands → 현재"},{t:"."}]},
+ {tokens:["There are","many","stars","in","the","sky."],verb:[0,0],roles:[{r:[1,2],role:"S"}],mods:[{r:[3,5],t:"adv",ko:"하늘에",dk:["하늘의","하늘처럼"]}],form:1,
+  trans:[{t:"하늘에 많은 별"},{b:["이"],h:"There are S → S'이/가' 있다"},{t:" "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"are → 현재"},{t:"."}]}
+]}
+];
+/* ===== 유닛 증설 (빌드업식 STAGE 재편) — 신규 패턴 유닛 ===== */
+const GRAM_SETS=[
+{id:"g1",num:"구동사",name:"V 덩어리로 묶어라",pattern:"turned off · wait for",items:[
+ {tokens:["She","turned","off","the","light."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[],form:3,
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 불"},{b:["을"],k:"O"},{t:" "},{b:["껐다"],k:"E",o:["끈다","껐다","끌 것이다"],h:"turned off → 과거"},{t:"."}]},
+ {tokens:["He","gave","up","the","game."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[],form:3,
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 경기"},{b:["를"],k:"O"},{t:" "},{b:["포기했다"],k:"E",o:["포기한다","포기했다","포기할 것이다"],h:"gave up → 과거"},{t:"."}]},
+ {tokens:["We","are","waiting","for","the","bus."],verb:[1,3],roles:[{r:[0,0],role:"S"},{r:[4,5],role:"O"}],mods:[],form:3,
+  trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 버스"},{b:["를"],k:"O",h:"wait for → '~을' 기다리다"},{t:" "},{b:["기다리고 있다"],k:"E",o:["기다린다","기다리고 있다","기다렸다"],h:"are waiting → 현재진행(~하고 있다)"},{t:"."}]},
+ {tokens:["You","can","depend","on","your","friends."],verb:[1,3],roles:[{r:[0,0],role:"S"},{r:[4,5],role:"O"}],mods:[],form:3,
+  trans:[{t:"너"},{b:["는"],k:"S"},{t:" 친구들"},{b:["을"],k:"O",h:"depend on → '~을' 의지하다"},{t:" "},{b:["의지할 수 있다"],k:"E",o:["의지한다","의지할 수 있다","의지해야 한다"],h:"can → ~할 수 있다"},{t:"."}]}
+]},
+{id:"g2",num:"시제·조동사",name:"동사 꼬리를 읽어라",pattern:"will · must · have p.p.",items:[
+ {tokens:["She","has","lived","in","Busan","for","ten","years."],verb:[1,2],roles:[{r:[0,0],role:"S"}],mods:[{r:[3,4],t:"adv",ko:"부산에서",dk:["부산의","부산으로"]},{r:[5,7],t:"adv",ko:"10년 동안",dk:["10년 후에","10년까지"]}],form:1,
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 10년 동안 부산"},{b:["에서"],h:"in → 에서"},{t:" "},{b:["살아왔다"],k:"E",o:["산다","살았다","살아왔다"],h:"has lived → 현재완료 계속(~해왔다)"},{t:"."}]},
+ {tokens:["You","must","wear","a","helmet."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[],form:3,
+  trans:[{t:"너"},{b:["는"],k:"S"},{t:" 헬멧"},{b:["을"],k:"O"},{t:" "},{b:["써야 한다"],k:"E",o:["쓴다","써야 한다","쓸 수 있다"],h:"must → ~해야 한다"},{t:"."}]},
+ {tokens:["I","will","call","you","tonight."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,3],role:"O"}],mods:[{r:[4,4],t:"adv"}],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 오늘 밤 너"},{b:["에게"],h:"call O → O'에게' 전화하다",w:{"를":"우리말은 '~에게 전화하다'!","을":"우리말은 '~에게 전화하다'!"}},{t:" "},{b:["전화할 것이다"],k:"E",o:["전화한다","전화했다","전화할 것이다"],h:"will → 미래"},{t:"."}]},
+ {tokens:["He","may","know","the","answer."],verb:[1,2],roles:[{r:[0,0],role:"S"},{r:[3,4],role:"O"}],mods:[],form:3,
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 답"},{b:["을"],k:"O"},{t:" "},{b:["알지도 모른다"],k:"E",o:["안다","알지도 모른다","알아야 한다"],h:"may → ~일지도 모른다"},{t:"."}]}
+]},
+{id:"g3",num:"수동태",name:"당하는 주어",pattern:"be + p.p.",items:[
+ {tokens:["The","window","was","broken","by","the","wind."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,6],t:"adv",ko:"바람에 의해",dk:["바람과 함께","바람처럼"]}],form:3,fh:"수동태는 3형식의 수동 — 3V(수동)!",
+  trans:[{t:"창문"},{b:["은"],k:"S"},{t:" 바람"},{b:["에"],h:"by → ~에 (의해)"},{t:" "},{b:["깨졌다"],k:"E",o:["깨진다","깨졌다","깼다"],h:"was broken → 과거·수동(~어졌다)"},{t:"."}]},
+ {tokens:["English","is","spoken","in","many","countries."],verb:[1,2],roles:[{r:[0,0],role:"S"}],mods:[{r:[3,5],t:"adv",ko:"많은 나라에서",dk:["많은 나라의","많은 나라로"]}],form:3,fh:"수동태는 3형식의 수동 — 3V(수동)!",
+  trans:[{t:"영어"},{b:["는"],k:"S"},{t:" 많은 나라"},{b:["에서"]},{t:" "},{b:["쓰인다"],k:"E",o:["쓴다","쓰인다","쓰였다"],h:"is spoken → 현재·수동(쓰이다)"},{t:"."}]},
+ {tokens:["The","bridge","was","built","in","1990."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,5],t:"adv",ko:"1990년에",dk:["1990년부터","1990년까지"]}],form:3,fh:"수동태는 3형식의 수동 — 3V(수동)!",
+  trans:[{t:"그 다리"},{b:["는"],k:"S"},{t:" 1990년"},{b:["에"]},{t:" "},{b:["지어졌다"],k:"E",o:["지었다","지어졌다","지어진다"],h:"was built → 과거·수동"},{t:"."}]},
+ {tokens:["This","song","is","loved","by","many","people."],verb:[2,3],roles:[{r:[0,1],role:"S"}],mods:[{r:[4,6],t:"adv",ko:"많은 사람들에게",dk:["많은 사람들의","많은 사람들처럼"]}],form:3,fh:"수동태는 3형식의 수동 — 3V(수동)!",
+  trans:[{t:"이 노래"},{b:["는"],k:"S"},{t:" 많은 사람들"},{b:["에게"]},{t:" "},{b:["사랑받는다"],k:"E",o:["사랑한다","사랑받는다","사랑받았다"],h:"is loved → 현재·수동(~받다)"},{t:"."}]}
+]},
+{id:"g4",num:"동명사",name:"v-ing, 명사가 되다",pattern:"S(동명사) · O(동명사)",items:[
+ {tokens:["Reading","books","makes","you","smart."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,3],role:"O"},{r:[4,4],role:"OC"}],mods:[],form:5,
+  trans:[{t:"책"},{b:["을"],k:"O"},{t:" 읽는 것"},{b:["은"],k:"S"},{t:" 너"},{b:["를"],k:"O"},{t:" 똑똑하게 "},{b:["만든다"],k:"E",o:["만든다","만들었다","만들 것이다"],h:"makes → 현재"},{t:"."}]},
+ {tokens:["I","enjoy","playing","soccer."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 축구"},{b:["를"],k:"O"},{t:" 하는 것"},{b:["을"],k:"O"},{t:" "},{b:["즐긴다"],k:"E",o:["즐긴다","즐겼다","즐길 것이다"],h:"enjoy → 현재"},{t:"."}]},
+ {tokens:["His","job","is","teaching","students."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,4],role:"C"}],mods:[],form:2,
+  trans:[{t:"그의 직업"},{b:["은"],k:"S"},{t:" 학생들"},{b:["을"],k:"O"},{t:" 가르치는 것"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["We","finished","cleaning","the","room."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[],form:3,
+  trans:[{t:"우리"},{b:["는"],k:"S"},{t:" 방"},{b:["을"],k:"O"},{t:" 청소하는 것"},{b:["을"],k:"O"},{t:" "},{b:["끝냈다"],k:"E",o:["끝낸다","끝냈다","끝낼 것이다"],h:"finished → 과거"},{t:"."}]}
+]},
+{id:"g5",num:"to부정사",name:"to-v, 명사가 되다",pattern:"S(to-v) · O(to-v)",items:[
+ {tokens:["I","want","to","learn","Spanish."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 스페인어"},{b:["를"],k:"O"},{t:" 배우기"},{b:["를"],k:"O"},{t:" "},{b:["원한다"],k:"E",o:["원한다","원했다","원할 것이다"],h:"want → 현재"},{t:"."}]},
+ {tokens:["To","exercise","every","day","is","hard."],verb:[4,4],roles:[{r:[0,3],role:"S"},{r:[5,5],role:"C"}],mods:[],form:2,
+  trans:[{t:"매일 운동하는 것"},{b:["은"],k:"S"},{t:" "},{b:["어렵다"],k:"E",o:["어렵다","어려웠다","어려울 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["She","decided","to","study","abroad."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"O"}],mods:[],form:3,
+  trans:[{t:"그녀"},{b:["는"],k:"S"},{t:" 유학 가기"},{b:["로"],h:"decide to-v → '~하기로' 결정하다",w:{"를":"'~하기로' 결정하다!","을":"'~하기로' 결정하다!"}},{t:" "},{b:["결정했다"],k:"E",o:["결정한다","결정했다","결정할 것이다"],h:"decided → 과거"},{t:"."}]},
+ {tokens:["My","dream","is","to","become","a","pilot."],verb:[2,2],roles:[{r:[0,1],role:"S"},{r:[3,6],role:"C"}],mods:[],form:2,
+  trans:[{t:"내 꿈"},{b:["은"],k:"S"},{t:" 파일럿"},{b:["이"],k:"BC"},{t:" 되는 것"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]}
+]},
+{id:"g6",num:"수식하는 to-v·분사",name:"( ) 명사 뒤를 봐라",pattern:"명사+(to-v / 분사)",items:[
+ {tokens:["I","have","a","lot","of","homework","to","do."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,5],role:"O"}],mods:[{r:[6,7],t:"adj",tgt:[5,5],ko:"해야 할",dk:["하는 동안","하기 때문에"]}],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 해야 할 숙제"},{b:["가"],h:"have → '~가 있다/많다'",w:{"를":"우리말은 '숙제가 많다'!","을":"우리말은 '숙제가 많다'!"}},{t:" 많이 "},{b:["있다"],k:"E",o:["있다","있었다","있을 것이다"],h:"have → 현재"},{t:"."}]},
+ {tokens:["The","boy","standing","at","the","door","is","my","cousin."],verb:[6,6],sv:[[2,2]],roles:[{r:[0,1],role:"S"},{r:[7,8],role:"C"}],mods:[{r:[2,5],t:"adj",tgt:[1,1],ko:"문가에 서 있는",dk:["문가에 섰기 때문에","문가에 설 때"]}],form:2,
+  trans:[{t:"문가에 서 있는 소년"},{b:["은"],k:"S"},{t:" 내 사촌"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["I","need","something","to","drink."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,2],role:"O"}],mods:[{r:[3,4],t:"adj",tgt:[2,2],ko:"마실",dk:["마셨기 때문에","마신 후에"]}],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 마실 것"},{b:["이"],h:"need → '~이 필요하다'",w:{"를":"우리말은 '~이 필요하다'!","을":"우리말은 '~이 필요하다'!"}},{t:" "},{b:["필요하다"],k:"E",o:["필요하다","필요했다","필요할 것이다"],h:"need → 현재"},{t:"."}]},
+ {tokens:["He","bought","a","house","built","in","1950."],verb:[1,1],sv:[[4,4]],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"O"}],mods:[{r:[4,6],t:"adj",tgt:[3,3],ko:"1950년에 지어진",dk:["1950년에 지었기 때문에","1950년에 지을"]}],form:3,
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 1950년"},{b:["에"]},{t:" 지어진 집"},{b:["을"],k:"O"},{t:" "},{b:["샀다"],k:"E",o:["산다","샀다","살 것이다"],h:"bought → 과거"},{t:"."}]}
+]},
+{id:"g7",num:"가정법",name:"반대로 읽어라",pattern:"If 과거 · If had p.p.",items:[
+ {tokens:["If","I","were","rich,","I","would","buy","the","building."],verb:[5,6],sv:[[2,2]],roles:[{r:[4,4],role:"S"},{r:[7,8],role:"O"}],mods:[{r:[0,3],t:"adv",ko:"내가 부자라면",dk:["내가 부자였기 때문에","내가 부자일 때"]}],form:3,
+  trans:[{t:"내"},{b:["가"],k:"SP"},{t:" 부자라면, 나"},{b:["는"],k:"S"},{t:" 그 건물"},{b:["을"],k:"O"},{t:" "},{b:["살 텐데"],k:"E",o:["산다","살 텐데","샀을 텐데"],h:"가정법 과거 → 현재의 반대(~할 텐데)"},{t:"."}]},
+ {tokens:["If","she","had","studied","harder,","she","would","have","passed."],verb:[6,8],sv:[[2,3]],roles:[{r:[5,5],role:"S"}],mods:[{r:[0,4],t:"adv",ko:"그녀가 더 열심히 공부했더라면",dk:["그녀가 더 열심히 공부할 때","그녀가 더 열심히 공부해서"]}],form:1,
+  trans:[{t:"그녀"},{b:["가"],k:"SP"},{t:" 더 열심히 공부했더라면, 그녀"},{b:["는"],k:"S"},{t:" "},{b:["합격했을 텐데"],k:"E",o:["합격할 텐데","합격했을 텐데","합격한다"],h:"가정법 과거완료 → 과거의 반대(~했을 텐데)"},{t:"."}]},
+ {tokens:["I","wish","I","had","a","car."],verb:[1,1],sv:[[3,3]],roles:[{r:[0,0],role:"S"},{r:[2,5],role:"O",cl:"n"}],mods:[],form:3,
+  trans:[{t:"나"},{b:["는"],k:"S"},{t:" 차"},{b:["가"],h:"'차가 있으면' — 절 안의 주어처럼"},{t:" 있으면 "},{b:["좋을 텐데"],k:"E",o:["좋다","좋을 텐데","좋았을 텐데"],h:"I wish+과거 → 현재 소망(~라면 좋을 텐데)"},{t:"."}]},
+ {tokens:["Without","water,","nothing","could","live."],verb:[3,4],roles:[{r:[2,2],role:"S"}],mods:[{r:[0,1],t:"adv",ko:"물이 없다면",dk:["물과 함께","물 때문에"]}],form:1,
+  trans:[{t:"물"},{b:["이"],h:"'물이' 없다면"},{t:" 없다면, 아무것도 "},{b:["살 수 없을 것이다"],k:"E",o:["살 수 없다","살 수 없을 것이다","살 수 없었다"],h:"without+could → 가정(~할 수 없을 것이다)"},{t:"."}]}
+]},
+{id:"g8",num:"비교",name:"보다 · 만큼",pattern:"비교급 than · as~as",items:[
+ {tokens:["Health","is","more","important","than","money."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,3],role:"C"}],mods:[{r:[4,5],t:"adv",ko:"돈보다",dk:["돈만큼","돈처럼"]}],form:2,
+  trans:[{t:"건강"},{b:["은"],k:"S"},{t:" 돈"},{b:["보다"],h:"비교급+than → '~보다'"},{t:" 더 "},{b:["중요하다"],k:"E",o:["중요하다","중요했다","중요할 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["He","runs","as","fast","as","a","horse."],verb:[1,1],roles:[{r:[0,0],role:"S"}],mods:[{r:[2,6],t:"adv",ko:"말만큼 빨리",dk:["말보다 빨리","말처럼 빨리"]}],form:1,
+  trans:[{t:"그"},{b:["는"],k:"S"},{t:" 말"},{b:["만큼"],h:"as~as → '~만큼'"},{t:" 빨리 "},{b:["달린다"],k:"E",o:["달린다","달렸다","달릴 것이다"],h:"runs → 현재"},{t:"."}]},
+ {tokens:["This","is","the","tallest","building","in","the","city."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,4],role:"C"}],mods:[{r:[5,7],t:"adj",tgt:[4,4],ko:"도시에서",dk:["도시의","도시처럼"]}],form:2,
+  trans:[{t:"이것"},{b:["은"],k:"S"},{t:" 도시"},{b:["에서"],h:"최상급의 범위 → '~에서'"},{t:" 가장 높은 건물"},{b:["이다"],k:"E",o:["이다","이었다","일 것이다"],h:"is → 현재"},{t:"."}]},
+ {tokens:["Nothing","is","as","important","as","health."],verb:[1,1],roles:[{r:[0,0],role:"S"},{r:[2,5],role:"C"}],mods:[],form:2,
+  trans:[{t:"어떤 것"},{b:["도"],h:"nothing → '어떤 것도' ~않다"},{t:" 건강"},{b:["만큼"],h:"as~as → '~만큼'"},{t:" 중요하지 "},{b:["않다"],k:"E",o:["않다","않았다","않을 것이다"],h:"nothing is → ~하지 않다(현재)"},{t:"."}]}
+]}
+];
+const PX={id:"pX",kind:"prep",num:"전치사 러시 Ⅱ",name:"중요 8 · 인식 12 · 구 8",pattern:"B·C·구전치사 28문제",items:[].concat(PREP_SETS[1].items,PREP_SETS[2].items,PREP_SETS[3].items)};
+/* ===== STEP 4: 실전 질주 — 고1 모의고사 기출 원문 (2018.03, 원문 무변형) ===== */
+const BOSS_SET={id:"boss",num:"BOSS",name:"실전 질주 · 기출 장문",pattern:"고1 모의고사 원문",items:[
+ {tokens:["Without","such","passion,","they","would","have","achieved","nothing."],verb:[4,6],roles:[{r:[3,3],role:"S"},{r:[7,7],role:"O"}],mods:[{r:[0,2],t:"adv",ko:"그런 열정이 없었다면",dk:["그런 열정과 함께","그런 열정을 위해"]}],form:3,
+  trans:[{t:"그런 열정"},{b:["이"],h:"열정'이' 없었다면"},{t:" 없었다면, 그들"},{b:["은"],k:"S"},{t:" 아무것도 "},{b:["이루지 못했을 것이다"],k:"E",o:["이루지 못했다","이루지 못했을 것이다","이루지 못할 것이다"],h:"would have p.p. → 가정법 과거완료"},{t:"."}]},
+ {tokens:["Since","a","great","deal","of","day-to-day","academic","work","is","boring","and","repetitive,","you","need","to","be","well","motivated","to","keep","doing","it."],verb:[13,13],sv:[[8,8]],roles:[{r:[12,12],role:"S"},{r:[14,17],role:"O"}],mods:[{r:[0,11],t:"adv",ko:"매일 하는 학업의 많은 부분이 지루하고 반복적이기 때문에",dk:["~이 지루하고 반복적일 때","~이 지루하고 반복적이라면"]},{r:[18,21],t:"adv",tgt:[17,17],ko:"그것을 계속하도록",dk:["그것을 계속하는 동안","그것을 계속한 후에"]}],form:3,
+  trans:[{t:"매일 하는 학업의 많은 부분"},{b:["이"],k:"SP"},{t:" 지루하고 반복적이기 때문에, 여러분"},{b:["은"],k:"S"},{t:" 그것을 계속하도록 동기 부여되는 것"},{b:["을"],k:"O"},{t:" "},{b:["필요로 한다"],k:"E",o:["필요로 한다","필요로 했다","필요로 할 것이다"],h:"need → 현재"},{t:"."}]},
+ {tokens:["What","kept","all","of","these","people","going","when","things","were","going","badly","was","their","passion","for","their","subject."],verb:[12,12],sv:[[1,1],[9,10]],roles:[{r:[0,11],role:"S",cl:"n"},{r:[13,14],role:"C"}],mods:[{r:[15,17],t:"adj",tgt:[14,14],ko:"자기 분야에 대한",dk:["자기 분야를 위해","자기 분야에서"]}],form:2,
+  trans:[{t:"상황"},{b:["이"],k:"SP"},{t:" 나쁘게 흘러갈 때 이 모든 사람들을 계속 나아가게 한 것"},{b:["은"],k:"S"},{t:" 자기 분야에 대한 그들의 열정"},{b:["이었다"],k:"E",o:["이다","이었다","일 것이다"],h:"was → 과거"},{t:"."}]}
+]};
+const ROLE_KO={S:"주어 S",O:"목적어 O",C:"보어 C",IO:"간접목적어 IO",DO:"직접목적어 DO",OC:"목적격보어 OC"};
+const FORM_PAT={1:"S+V",2:"S+V+C",3:"S+V+O",4:"S+V+IO+DO",5:"S+V+O+OC"};
+
+/* ================= AUDIO ================= */
+let AC=null;
+function ac(){ try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); }catch(e){} return AC; }
+function beep(fr,dur,type,vol,when){ try{ const a=ac(); if(!a) return;
+  const o=a.createOscillator(),g=a.createGain(); o.type=type||"sine"; o.frequency.value=fr;
+  g.gain.setValueAtTime(vol||.15,a.currentTime+(when||0)); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+(when||0)+dur);
+  o.connect(g); g.connect(a.destination); o.start(a.currentTime+(when||0)); o.stop(a.currentTime+(when||0)+dur+.05);}catch(e){} }
+const sTap=()=>beep(520,.08,"sine",.08);
+const sGood=()=>{beep(660,.12,"sine",.14);beep(990,.18,"sine",.12,.09);};
+const sBad=()=>beep(150,.25,"sawtooth",.12);
+const sSmash=()=>{beep(880,.1,"square",.12);beep(440,.15,"square",.1,.08);beep(220,.3,"sawtooth",.14,.15);};
+const sFanfare=()=>{ [523,659,784,1047].forEach((f,i)=>beep(f,.14,"triangle",.16,i*.1)); beep(1319,.4,"triangle",.18,.42); beep(659,.4,"sine",.1,.42); };
+
+/* ================= STATE ================= */
+let setIdx=0,qIdx=0,phase="",score=0,combo=0;
+let subjDone=false,coreDone=[],modDone=[],selTok=new Set(),wrongInPhase=0,sWrong=0;
+let nCorrect=0,nWrong=0;
+let blanks=[],activeBlank=-1,sentChips=[],pendingTgt=null;
+const $=id=>document.getElementById(id);
+let CURSET=null;
+const cur=()=>CURSET.items[qIdx];
+let VIEW="home", NAVLOCK=false;
+/* 뒤로가기: 사용자 조작(탭)으로 화면을 들어갈 때마다 히스토리를 쌓는다
+   — 로드 시 pushState는 크롬이 뒤로가기에서 건너뛰므로 쓰지 않는다 */
+function histPush(v){
+  if(NAVLOCK) return;
+  try{ if(history.state&&history.state.v===v) return; history.pushState({v:v},""); }catch(e){}
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  $(id).classList.add("on"); VIEW=id;
+  if(id==="stpage") histPush("stpage");
+  else if(id==="game") histPush("game");
+}
+window.addEventListener("popstate",e=>{
+  NAVLOCK=true;
+  try{
+    const v=e.state&&e.state.v;
+    if(VIEW==="game"||VIEW==="result"){
+      if(v==="stpage") backToMap();
+      else { renderHome(); show("home"); }
+    }else if(VIEW==="stpage"){
+      renderHome(); show("home");
+    }
+    /* VIEW==="home": 우리가 쌓은 엔트리가 없으면 자연스럽게 밖으로 나감 */
+  }finally{ NAVLOCK=false; }
+});
+
+/* ================= HOME ================= */
+/* ===== 학생별 기록 (패드 로컬 저장) ===== */
+let STU=(function(){ try{ const c=localStorage.getItem("ppg_cur"); return (c&&c!=="게스트")?c:""; }catch(e){ return ""; } })();
+function stuList(){ try{ const l=JSON.parse(localStorage.getItem("ppg_students")); return (l&&l.length?l.filter(x=>x!=="게스트"):[]); }catch(e){ return []; } }
+function saveStuList(l){ try{ localStorage.setItem("ppg_students",JSON.stringify(l)); }catch(e){} }
+function setStu(n){ STU=n; try{ localStorage.setItem("ppg_cur",n); }catch(e){} }
+function loadBest(sid){ try{ return JSON.parse(localStorage.getItem("ppg_"+STU+"_"+sid))||{score:0,stars:0}; }catch(e){ return {score:0,stars:0}; } }
+/* ===== TOP 3 랭킹 — 보다앱(Firebase) 우선, 실패 시 이 패드의 기록 ===== */
+const FB_URL="https://kkjenglish-a831d-default-rtdb.firebaseio.com";
+async function fetchRank(){
+  try{
+    const r=await fetch(FB_URL+"/arenaRank.json",{cache:"no-store"});
+    if(r.ok){
+      const j=await r.json();
+      if(j){
+        const arr=Object.values(j).filter(x=>x&&x.name&&Number(x.total||0)>0);
+        if(arr.length) return arr.sort((a,b)=>(b.total||0)-(a.total||0)).slice(0,3);
+      }
+    }
+  }catch(e){}
+  try{
+    const arr=stuList().map(n=>{
+      let t=0;
+      ORDER.forEach(id=>{ try{ const b=JSON.parse(localStorage.getItem("ppg_"+n+"_"+id)); if(b&&b.score) t+=Number(b.score)||0; }catch(e){} });
+      return {name:n,total:t};
+    }).filter(x=>x.total>0);
+    return arr.sort((a,b)=>b.total-a.total).slice(0,3);
+  }catch(e){ return []; }
+}
+function renderRank(){
+  const box=$("rankrow"); if(!box) return;
+  fetchRank().then(top=>{
+    if(!top||!top.length){ box.style.display="none"; return; }
+    const M=["🥇","🥈","🥉"];
+    box.innerHTML='<span class="rk-t">🏆 ARENA RANKING</span>'+top.map((x,i)=>{
+      const bt=(x.bt&&x.wk===weekKey())?` · ⚔️${Number(x.bt)}`:"";
+      return `<span class="rk-p${i===0?" gold":""}">${M[i]} <b>${String(x.name).replace(/[<>&"]/g,"")}</b> ${Number(x.total).toLocaleString()}점${bt}</span>`;
+    }).join("");
+    box.style.display="";
+  });
+}
+/* ===== ⚔️ 도전장 배틀 — 같은 보물 문장 1:1 대결, 주간 배틀점수 ±30 ===== */
+const escB=s=>String(s==null?"":s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+async function fbGetA(p){ try{ const r=await fetch(FB_URL+"/"+p+".json",{cache:"no-store"}); return r.ok?await r.json():null; }catch(e){ return null; } }
+async function fbPutA(p,d){ try{ await fetch(FB_URL+"/"+p+".json",{method:"PUT",body:JSON.stringify(d)}); }catch(e){} }
+async function fbPostA(p,d){ try{ await fetch(FB_URL+"/"+p+".json",{method:"POST",body:JSON.stringify(d)}); }catch(e){} }
+async function fbDelA(p){ try{ await fetch(FB_URL+"/"+p+".json",{method:"DELETE"}); }catch(e){} }
+function weekKey(){ return Math.floor((Date.now()/864e5+4)/7); }
+function gemPool(){
+  const p=[];
+  [].concat(SETS,CLAUSE_SETS).forEach(s=>s.items.forEach((it,qi)=>{ if(it.gem) p.push({unit:s.id,qi:qi}); }));
+  return p;
+}
+function itemOf(ref){
+  const s=[].concat(SETS,CLAUSE_SETS).find(x=>x.id===ref.unit);
+  return (s&&s.items[ref.qi])||null;
+}
+let BT_PEND={};
+async function refreshBtBadge(){
+  if(!window.EXT_SID) return;
+  const j=await fbGetA("arenaBattle/"+window.EXT_SID);
+  BT_PEND=j||{};
+  const n=Object.keys(BT_PEND).length;
+  const bb=$("btnBattle");
+  if(bb) bb.textContent="⚔️ 도전장"+(n?" ("+n+")":"");
+}
+async function openBattle(){
+  sTap(); $("btOv").classList.add("on");
+  const P=$("btPend"); P.innerHTML='<div class="bt-t">받은 도전</div>';
+  await refreshBtBadge();
+  const keys=Object.keys(BT_PEND).filter(k=>BT_PEND[k]&&BT_PEND[k].fromName);
+  if(!keys.length) P.innerHTML+='<div class="bt-row">아직 받은 도전장이 없다</div>';
+  keys.forEach(k=>{
+    const c=BT_PEND[k];
+    const row=document.createElement("div"); row.className="bt-row";
+    row.innerHTML=`<b>${escB(c.fromName)}</b>의 도전! (정확도 ${Number(c.acc)||0}%)`;
+    const go=document.createElement("button"); go.className="bt-go"; go.textContent="받기 ▶";
+    go.onclick=()=>{ sTap(); $("btOv").classList.remove("on"); acceptBattle(k,c); };
+    row.appendChild(go); P.appendChild(row);
+  });
+  const O=$("btOpps"); O.innerHTML="";
+  const rank=await fbGetA("arenaRank")||{};
+  const opps=Object.keys(rank).filter(sid=>sid!==window.EXT_SID&&rank[sid]&&rank[sid].name);
+  if(!opps.length) O.innerHTML='<div class="bt-t">아직 기록이 있는 상대가 없다 — 친구들이 유닛을 깨면 여기 나타난다</div>';
+  opps.forEach(sid=>{
+    const d=document.createElement("button"); d.className="ubtn";
+    d.innerHTML=escB(rank[sid].name)+`<s>${Number(rank[sid].total||0)}점</s>`;
+    d.onclick=()=>{ sTap(); $("btOv").classList.remove("on"); startChallenge({sid:sid,name:rank[sid].name}); };
+    O.appendChild(d);
+  });
+}
+function startChallenge(opp){
+  const pool=gemPool(); if(!pool.length) return;
+  const ref=pool[Math.floor(Math.random()*pool.length)];
+  const it=itemOf(ref); if(!it) return;
+  beginSet({id:"battle",num:"⚔️ 배틀",name:"도전장 → "+opp.name,battle:{mode:"attack",opp:opp,ref:ref},items:[it]});
+}
+function acceptBattle(key,c){
+  const it=itemOf({unit:c.unit,qi:c.qi});
+  if(!it){ fbDelA("arenaBattle/"+window.EXT_SID+"/"+key); refreshBtBadge(); return; }
+  beginSet({id:"battle",num:"⚔️ 배틀",name:c.fromName+" 의 도전 — 방어전",battle:{mode:"defend",key:key,challenge:c},items:[it]});
+}
+async function adjBt(sid,name,delta){
+  const wkNow=weekKey();
+  const r=await fbGetA("arenaRank/"+sid)||{};
+  let bt=(Number(r.wk)===wkNow?Number(r.bt||0):0)+delta;
+  if(bt<0) bt=0;
+  await fbPutA("arenaRank/"+sid+"/bt",bt);
+  await fbPutA("arenaRank/"+sid+"/wk",wkNow);
+  if(name&&!r.name) await fbPutA("arenaRank/"+sid+"/name",name);
+  return bt;
+}
+async function finishBattle(acc){
+  const B=CURSET.battle;
+  $("btnRetry").style.display="none";
+  $("rStars").textContent="⚔️";
+  $("rScore").textContent=score;
+  $("rAcc").textContent=acc+"%";
+  $("rBest").textContent="—";
+  if(B.mode==="attack"){
+    await fbPostA("arenaBattle/"+B.opp.sid,{fromSid:window.EXT_SID||"",fromName:STU,unit:B.ref.unit,qi:B.ref.qi,acc:acc,score:score,ts:Date.now()});
+    $("rTitle").textContent="⚔️ 도전장 전송 완료!";
+    $("rReward").textContent=B.opp.name+" 학생이 같은 문장을 풀면 승부가 결정된다";
+  }else{
+    const c=B.challenge;
+    await fbDelA("arenaBattle/"+window.EXT_SID+"/"+B.key);
+    const cAcc=Number(c.acc)||0, cSc=Number(c.score)||0;
+    if(acc===cAcc&&score===cSc){
+      $("rTitle").textContent="🤝 무승부!";
+      $("rReward").textContent="점수 이동 없음 — 둘 다 완벽했다";
+    }else if(acc>cAcc||(acc===cAcc&&score>cSc)){
+      const bt=await adjBt(window.EXT_SID,STU,30);
+      await adjBt(c.fromSid,c.fromName,-30);
+      $("rTitle").textContent="🏆 방어 성공!";
+      $("rReward").textContent="⚔️ +30 (내 배틀점수 "+bt+") · "+c.fromName+" −30";
+    }else{
+      await adjBt(c.fromSid,c.fromName,30);
+      await adjBt(window.EXT_SID,STU,-30);
+      $("rTitle").textContent="😤 패배…";
+      $("rReward").textContent="⚔️ −30 · "+c.fromName+"에게 30점을 내주었다. 복수전을 신청하자!";
+    }
+    refreshBtBadge();
+  }
+  show("result"); sFanfare();
+  spawnFrags($("result"),26,50,35,110);
+}
+function saveBest(sid,sc,st){ try{ const b=loadBest(sid); localStorage.setItem("ppg_"+STU+"_"+sid,JSON.stringify({score:Math.max(sc,b.score),stars:Math.max(st,b.stars)})); }catch(e){} }
+function renderHomeOld(){
+  const el=$("setList"); el.innerHTML="";
+  SETS.forEach((s,i)=>{
+    const b=loadBest(s.id);
+    const d=document.createElement("div"); d.className="set-card";
+    d.innerHTML=`<div class="num">${s.num}</div><div class="nm">${s.name}</div>
+      <div class="pat">${s.pattern}</div>
+      <div class="stars">${"★".repeat(b.stars)}${"☆".repeat(3-b.stars)}</div>
+      <div class="best">최고 ${b.score}점 · 문장 ${s.items.length}개</div>`;
+    d.onclick=()=>{ sTap(); startSet(i); };
+    el.appendChild(d);
+  });
+  // MIX 아레나 — 모든 형식 세트에서 ★ 획득 시 해금
+  const unlocked=SETS.every(s=>loadBest(s.id).stars>=1);
+  const mb=loadBest("mix");
+  const m=document.createElement("div"); m.className="set-card"+(unlocked?"":" locked");
+  m.innerHTML=`<div class="num">MIX</div><div class="nm">형식 랜덤 아레나</div>
+    <div class="pat">1~5형식 랜덤 10문장</div>
+    ${unlocked
+      ?`<div class="stars">${"★".repeat(mb.stars)}${"☆".repeat(3-mb.stars)}</div><div class="best">최고 ${mb.score}점 · 형식 예고 없음!</div>`
+      :`<div class="stars">🔒</div><div class="best">1~5형식 세트 모두 ★ 획득 시 해금</div>`}`;
+  if(unlocked) m.onclick=()=>{ sTap(); startMix(); };
+  el.appendChild(m);
+  // 전치사 아레나 (Stage 3) — A는 항상 열림, B·C·구전치사는 앞 세트 ★로 해금
+  PREP_SETS.forEach(p=>{
+    const ok=!p.need||loadBest(p.need).stars>=1;
+    const b=loadBest(p.id);
+    const d=document.createElement("div"); d.className="set-card"+(ok?"":" locked");
+    d.innerHTML=`<div class="num" style="color:var(--adv)">${p.num}</div><div class="nm">${p.name}</div>
+      <div class="pat" style="background:#FDEEDC;color:var(--adv)">${p.desc}</div>
+      ${ok
+        ?`<div class="stars">${"★".repeat(b.stars)}${"☆".repeat(3-b.stars)}</div><div class="best">최고 ${b.score}점 · ${p.items.length}문제</div>`
+        :`<div class="stars">🔒</div><div class="best">앞 전치사 세트 ★ 획득 시 해금</div>`}`;
+    if(ok) d.onclick=()=>{ sTap(); beginSet(Object.assign({},p,{items:[...p.items].sort(()=>Math.random()-.5)})); };
+    el.appendChild(d);
+  });
+}
+
+/* ================= 홈: STEP 1~4 로드맵 ================= */
+const CHAPTERS=[
+ {st:"STAGE 1",en:"STAGE Ⅰ",tt:"문장성분 · 기본형",cap:"1단계 뼈대 → 2단계 구(전치사구·준동사) 수식",color:"#4285F4",
+  parts:[
+   {t:"1단계 · 뼈대 — 형식 마스터",ids:["f1","f2","f3","f4","f5","g1","g2","g3","mix"]},
+   {t:"2단계 · 구(句) — 전치사구 · 준동사",ids:["pA","pX","pS","g4","g5","g6"]}
+  ],
+  ids:["f1","f2","f3","f4","f5","g1","g2","g3","mix","pA","pX","pS","g4","g5","g6"]},
+ {st:"STAGE 2",en:"STAGE Ⅱ",tt:"절(節)",cap:"명사절 · 의문사절 · 관계대명사절 · 관계부사절 · 부사절",color:"#34A853",ids:["c1","c1w","c2","c2b","c3"]},
+ {st:"STAGE 3",en:"STAGE Ⅲ",tt:"특수구문",cap:"도치·There · 가정법 · 비교 → 기출 보스",color:"#EA4335",ids:["c4","g7","g8","boss"]}
+];
+const ORDER=["f1","f2","f3","f4","f5","g1","g2","g3","mix","pA","pX","pS","g4","g5","g6","c1","c1w","c2","c2b","c3","c4","g7","g8","boss"];
+function unitById(id){
+  if(id==="mix") return {id:"mix",num:"MIX",name:"형식 랜덤 아레나",pattern:"1~5형식 랜덤 10문장",dyn:true};
+  return SETS.find(s=>s.id===id)||PREP_SETS.find(s=>s.id===id)||CLAUSE_SETS.find(s=>s.id===id)||GRAM_SETS.find(s=>s.id===id)||(id==="pX"?PX:null)||(id==="pS"?PS_SET:null)||(id==="boss"?BOSS_SET:null);
+}
+function isUnlocked(id){
+  const i=ORDER.indexOf(id);
+  if(i===0) return true;
+  if(id==="mix") return ["f1","f2","f3","f4","f5"].every(x=>loadBest(x).stars>=1);
+  return loadBest(ORDER[i-1]).stars>=1;
+}
+function launchUnit(id){
+  if(!STU){ renderStu(); show("stupage"); return; }
+  if(id==="mix"){ startMix(); return; }
+  const s=unitById(id);
+  if(s.kind==="prep") beginSet(Object.assign({},s,{items:[...s.items].sort(()=>Math.random()-.5)}));
+  else beginSet(s);
+}
+let curStage=0;
+const ROMS=["Ⅰ","Ⅱ","Ⅲ"];
+function renderHome(){
+  $("btnStu").innerHTML="👤 "+(STU||"학생 선택");
+  $("btnStu").style.display=window.EXT_STU?"none":"";
+  const grid=$("sgrid"); grid.innerHTML="";
+  CHAPTERS.forEach((ch,ci)=>{
+    const done=ch.ids.filter(id=>loadBest(id).stars>=1).length;
+    const b=document.createElement("button"); b.className="sbtn";
+    b.innerHTML=`<span class="sb-crumb">STAGE ${ROMS[ci]}</span>
+      <span class="sb-h" style="color:${ch.color}">${ch.tt}</span>
+      <span class="sb-p">${done} / ${ch.ids.length} CLEAR</span>
+      <span class="sb-bar"><i style="width:${(done/ch.ids.length*100).toFixed(0)}%;background:${ch.color}"></i></span>`;
+    b.onclick=()=>{ sTap(); showStage(ci); };
+    grid.appendChild(b);
+  });
+  renderRank();
+  const bb=$("btnBattle");
+  if(bb){
+    if(window.EXT_SID&&STU){ bb.style.display=""; bb.onclick=openBattle; refreshBtBadge(); }
+    else bb.style.display="none";
+  }
+}
+function showStage(ci){
+  curStage=ci; const ch=CHAPTERS[ci];
+  const curId=ORDER.find(id=>isUnlocked(id)&&loadBest(id).stars<1);
+  const done=ch.ids.filter(id=>loadBest(id).stars>=1).length;
+  $("spCrumb").innerHTML=`STAGE ${ROMS[ci]} / <em>${done} OF ${ch.ids.length} CLEAR</em>`;
+  const body=$("spBody");
+  body.innerHTML=`<h2 class="stgh" style="color:${ch.color}">${ch.tt}</h2>
+    <div class="stgcap">${ch.cap}</div>`;
+  const groups=ch.parts||[{t:"",ids:ch.ids}];
+  let ui=0;
+  groups.forEach(gp=>{
+    if(gp.t){
+      const lb=document.createElement("div");
+      lb.className="stgcap";
+      lb.style.cssText="margin-top:14px;font-weight:800;color:"+ch.color+";opacity:.95;";
+      lb.textContent=gp.t;
+      body.appendChild(lb);
+    }
+    const row=document.createElement("div"); row.className="ubtns";
+    gp.ids.forEach(id=>{
+      ui++;
+      const u=unitById(id);
+      const ok=isUnlocked(id);
+      const b=loadBest(id);
+      const cleared=b.stars>=1;
+      const isCur=id===curId;
+      const d=document.createElement("button");
+      d.className="ubtn"+(ok?"":" locked")+(isCur?" cur":"")+(cleared?" clear":"");
+      d.innerHTML=`<i>${String(ui).padStart(2,"0")}</i>${u.num}`
+        +(cleared?`<s>★${b.stars}</s>`:"")
+        +(!ok?`<em>🔒</em>`:"");
+      if(ok) d.onclick=()=>{ sTap(); launchUnit(id); };
+      row.appendChild(d);
+    });
+    body.appendChild(row);
+  });
+  if(ci<CHAPTERS.length-1){
+    const nb=document.createElement("button"); nb.className="hbtn spnext";
+    nb.textContent="다음 스테이지 →";
+    nb.onclick=()=>{ sTap(); showStage(ci+1); };
+    body.appendChild(nb);
+  }
+  show("stpage");
+}
+function backToMap(){
+  renderHome();
+  const ci=CHAPTERS.findIndex(ch=>CURSET&&ch.ids.includes(CURSET.id));
+  if(ci>=0) showStage(ci); else show("home");
+}
+function renderHomeOld2(){
+  const wrap=document.createElement("div");
+  const curId=ORDER.find(id=>isUnlocked(id)&&loadBest(id).stars<1);
+  CHAPTERS.forEach((ch,ci)=>{
+    const sec=document.createElement("div"); sec.className="stgsec";
+    sec.style.animation=`fadeUp .55s ${(ci*0.12).toFixed(2)}s both`;
+    const done=ch.ids.filter(id=>loadBest(id).stars>=1).length;
+    const rom=["Ⅰ","Ⅱ","Ⅲ"][ci];
+    sec.innerHTML=`<div class="crumb">STAGE ${rom} / <em>${done} OF ${ch.ids.length} CLEAR</em></div>
+      <h2 class="stgh" style="color:${ch.color}">${ch.tt}</h2>
+      <div class="stgcap">${ch.cap}</div>`;
+    const row=document.createElement("div"); row.className="ubtns";
+    ch.ids.forEach((id,ui)=>{
+      const u=unitById(id);
+      const ok=isUnlocked(id);
+      const b=loadBest(id);
+      const cleared=b.stars>=1;
+      const isCur=id===curId;
+      const d=document.createElement("button");
+      d.className="ubtn"+(ok?"":" locked")+(isCur?" cur":"")+(cleared?" clear":"");
+      d.innerHTML=`<i>${String(ui+1).padStart(2,"0")}</i>${u.num}`
+        +(cleared?`<s>★${b.stars}</s>`:"")
+        +(!ok?`<em>🔒</em>`:"");
+      if(ok) d.onclick=()=>{ sTap(); launchUnit(id); };
+      row.appendChild(d);
+    });
+    sec.appendChild(row);
+    wrap.appendChild(sec);
+  });
+}
+/* ================= GAME FLOW ================= */
+function startSet(i){ setIdx=i; beginSet(SETS[i]); }
+function startMix(){
+  const items=[];
+  SETS.forEach(s=>{ items.push(...[...s.items].sort(()=>Math.random()-.5).slice(0,2)); });
+  beginSet({id:"mix",num:"MIX",name:"형식 랜덤 아레나",pattern:"1~5형식 랜덤",items:items.sort(()=>Math.random()-.5)});
+}
+function beginSet(s){
+  CURSET=s; qIdx=0;score=0;combo=0;nCorrect=0;nWrong=0;
+  $("setName").textContent=s.num+" · "+s.name;
+  show("game"); startRound();
+}
+function startRound(){
+  if(CURSET.kind==="prep"){ renderPrepRound(); return; }
+  phase="verb"; subjDone=false; coreDone=[]; modDone=[]; selTok.clear(); wrongInPhase=0; sWrong=0;
+  blanks=[]; activeBlank=-1; pendingTgt=null;
+  $("progTxt").textContent=(qIdx+1)+" / "+CURSET.items.length+(cur().gem?" · 💎보물":"");
+  $("progFill").style.width=(qIdx/CURSET.items.length*100)+"%";
+  $("transWrap").classList.remove("on");
+  $("ansStructure").classList.remove("on");
+  $("smash").classList.remove("on");
+  $("sentence").classList.remove("small");
+  renderSentence(); renderPhase(); updateHUD(); toast("","info");
+}
+function renderSentence(){
+  const q=cur(); const el=$("sentence"); el.innerHTML="";
+  q.tokens.forEach((t,i)=>{
+    const d=document.createElement("div"); d.className="tok"; d.textContent=t; d.dataset.i=i;
+    d.onclick=()=>onTok(i,d);
+    el.appendChild(d);
+  });
+  if(q.tokens.length>11) el.classList.add("small");
+  el.classList.toggle("gem",!!q.gem);
+  if(q.gem) setTimeout(()=>toast("💎 보물 문장! 한 번도 안 틀리고 깨면 +40","info"),50);
+}
+function tokEls(){ return [...$("sentence").children]; }
+function inRange(i,r){ return i>=r[0]&&i<=r[1]; }
+function coreRoles(){ return cur().roles.filter(r=>r.role!=="S"); }
+function remCore(){ return coreRoles().filter((r,ix)=>!coreDone.includes(ix)); }
+function modsOf(t){ return cur().mods.filter(m=>m.t===t); }
+function remMods(t){ return cur().mods.map((m,ix)=>({m,ix})).filter(x=>x.m.t===t&&!modDone.includes(x.ix)); }
+function tokFree(el){ return !el.classList.contains("is-verb")&&!el.classList.contains("mod-done")
+  &&!["role-S","role-O","role-C","role-IO","role-DO","role-OC"].some(c=>el.classList.contains(c)); }
+
+function renderPhase(){
+  const c=$("controls"); c.innerHTML=""; wrongInPhase=0; selTok.clear();
+  tokEls().forEach(t=>t.classList.remove("sel"));
+  clearHints();
+  if(phase==="verb"){
+    setBanner("STEP 1 동사","시제가 붙은 진짜 동사를 탭!");
+  }else if(phase==="subj"){
+    setBanner("STEP 2 주어","주어를 전부 탭해서 묶고 → [주어 S!]");
+    mkBtn(c,"주어 S!","abtn rS",()=>submitSubj());
+  }else if(phase==="core"){
+    setBanner("STEP 3 목적어·보어","동사 뒤에 남는 뼈대를 묶고 선택! 없으면 [없음!]");
+    mkBtn(c,"목적어 O","abtn rO",()=>submitCore("O"));
+    mkBtn(c,"간목 IO","abtn rIO",()=>submitCore("IO"));
+    mkBtn(c,"직목 DO","abtn rDO",()=>submitCore("DO"));
+    mkBtn(c,"보어 C","abtn rC",()=>submitCore("C"));
+    mkBtn(c,"목보 OC","abtn rOC",()=>submitCore("OC"));
+    mkBtn(c,"없음!","abtn none",()=>submitCoreNone());
+  }else if(phase==="adv"){
+    setBanner("STEP 4 부사어","부사어를 묶어 〈 〉로 빼라! 없으면 [없음!]");
+    mkBtn(c,"〈 부사어 〉","abtn adv",()=>submitMod("adv"));
+    mkBtn(c,"없음!","abtn none",()=>submitModNone("adv"));
+  }else if(phase==="adj"){
+    setBanner("STEP 5 형용사어","형용사어를 묶어 ( )로 빼라! 없으면 [없음!]");
+    mkBtn(c,"( 형용사어 )","abtn adj",()=>submitMod("adj"));
+    mkBtn(c,"없음!","abtn none",()=>submitModNone("adj"));
+  }else if(phase==="form"){
+    setBanner("STEP 6 형식","자, 몇 형식?");
+    for(let f=1;f<=5;f++) mkBtn(c,f+"형식","abtn form",()=>submitForm(f));
+  }else if(phase==="trans"){
+    setBanner("STEP 7 해석","조사와 어미를 골라 해석을 완성하라!");
+    renderTransChips();
+  }else if(phase==="vcheck"){
+    const vw=verbWord();
+    setBanner("LAST CHECK · 동사 정리","「"+vw+"」 — 이 문장에서 몇 형식 동사로 썼지?");
+    for(let f=1;f<=5;f++) mkBtn(c,f+"V","abtn form",()=>submitVCheck(f));
+  }else if(phase==="done"){
+    setBanner("CLEAR","「"+verbWord()+"」 = "+cur().form+"형식 동사 ✓ 뽀개기 완료!");
+    mkBtn(c,qIdx+1<CURSET.items.length?"다음 문장 →":"결과 보기","abtn next",()=>{ sTap(); nextRound(); });
+  }
+}
+function verbWord(){
+  const q=cur();
+  return q.tokens.slice(q.verb[0],q.verb[1]+1).join(" ").replace(/[.,!?]/g,"");
+}
+function submitVCheck(f){
+  const q=cur();
+  if(f===q.form){
+    good(10,"「"+verbWord()+"」 = "+q.form+"형식 동사!");
+    phase="done"; renderPhase();
+  }else{
+    bad("동사 뒤에 뭐가 남았었는지 떠올려봐!");
+    if(wrongInPhase>=2) toast("힌트: 방금 해석한 뼈대 구조가 그대로 답!","info");
+  }
+}
+function mkBtn(parent,txt,cls,fn){ const b=document.createElement("button"); b.className=cls; b.textContent=txt; b.onclick=fn; parent.appendChild(b); return b; }
+function setBanner(step,txt){ $("bStep").textContent=step; $("bTxt").textContent=txt; }
+
+/* ================= TOKEN TAP ================= */
+function onTok(i,el){
+  const q=cur();
+  if(pendingTgt){
+    const m=pendingTgt.m;
+    if(inRange(i,m.tgt)){
+      good(12,"수식 대상 정답! 🎯"); el.classList.add("tgt-mark");
+      const nx=pendingTgt.next; pendingTgt=null; setTimeout(nx,500);
+    }else bad("괄호가 꾸미는 말을 다시 봐!");
+    return;
+  }
+  if(phase==="verb"){
+    if(inRange(i,q.verb)){
+      good(12,"동사 발견! 💥");
+      tokEls().forEach((t,j)=>{ if(inRange(j,q.verb)){ t.classList.add("is-verb"); if(j===q.verb[0]) t.classList.add("chip-anchor"); }});
+      setTimeout(()=>{ phase="subj"; renderPhase(); },550);
+    }else{
+      bad(hintVerb(q,i));
+      if(wrongInPhase>=2) tokEls().forEach((t,j)=>{ if(inRange(j,q.verb)) t.classList.add("hintpulse"); });
+    }
+    return;
+  }
+  if(phase==="subj"||phase==="core"||phase==="adv"||phase==="adj"){
+    if(!tokFree(el)) return;
+    sTap();
+    if(selTok.has(i)){ selTok.delete(i); el.classList.remove("sel"); }
+    else{ selTok.add(i); el.classList.add("sel"); }
+  }
+}
+function hintVerb(q,i){
+  if(q.sv&&q.sv.some(r=>inRange(i,r))) return "그건 절 안의 동사 V′! 주절의 진짜 동사를 찾아.";
+  const w=q.tokens[i].replace(/[.,]/g,"").toLowerCase();
+  if(/ing$/.test(w)) return "-ing 혼자는 동사가 아니야! 시제를 찾아.";
+  if(w==="to") return "to V는 동사가 아니야!";
+  return "시제가 붙은 진짜 동사를 찾아봐!";
+}
+function getSel(){
+  const sel=[...selTok].sort((a,b)=>a-b);
+  if(sel.length===0){ toast("먼저 단어를 탭해서 묶어줘!","info"); sTap(); return null; }
+  for(let k=1;k<sel.length;k++) if(sel[k]!==sel[k-1]+1){ bad("이어진 단어끼리만 묶을 수 있어!"); return null; }
+  return [sel[0],sel[sel.length-1]];
+}
+function paintRole(r,role){
+  tokEls().forEach((t,j)=>{ if(inRange(j,r)){ t.classList.remove("sel"); t.classList.add("role-"+role);
+    if(j===r[0]) t.classList.add("chip-anchor"); }});
+}
+
+/* ================= SUBMITS ================= */
+function submitSubj(){
+  const q=cur(); const s=getSel(); if(!s) return;
+  const S=q.roles.find(r=>r.role==="S");
+  if(s[0]===S.r[0]&&s[1]===S.r[1]){
+    good(15,"주어 S 장착! 🏷️"); paintRole(S.r,"S"); subjDone=true; selTok.clear();
+    const next=()=>{ phase="core"; renderPhase(); };
+    if(S.cl) setTimeout(()=>askClause(S,next),550);
+    else setTimeout(next,550);
+  }else{
+    bad("주어 덩어리를 다시 묶어봐! 동사 앞을 잘 봐.");
+    if(wrongInPhase>=2) tokEls().forEach((t,j)=>{ if(inRange(j,S.r)) t.classList.add("hintpulse"); });
+  }
+}
+function submitCore(role){
+  const q=cur(); const s=getSel(); if(!s) return;
+  const ix=coreRoles().findIndex((r,ri)=>!coreDone.includes(ri)&&r.r[0]===s[0]&&r.r[1]===s[1]&&r.role===role);
+  if(ix>=0){
+    const ro=coreRoles()[ix];
+    coreDone.push(ix);
+    good(15,ROLE_KO[role]+" 장착! 🏷️"); paintRole(ro.r,role); selTok.clear();
+    const next=()=>{ if(remCore().length===0){ phase="adv"; } renderPhase(); };
+    if(ro.cl) setTimeout(()=>askClause(ro,next),550);
+    else if(remCore().length===0) setTimeout(()=>{ phase="adv"; renderPhase(); },550);
+  }else{
+    const spanMatch=coreRoles().findIndex((r,ri)=>!coreDone.includes(ri)&&r.r[0]===s[0]&&r.r[1]===s[1]);
+    bad(spanMatch>=0?"덩어리는 맞아! 이름표를 다시 — S와 같으면 보어!":"범위가 달라. 동사 뒤에 남는 덩어리를 묶어봐!");
+    if(wrongInPhase>=2){ const m=remCore()[0]; if(m) tokEls().forEach((t,j)=>{ if(inRange(j,m.r)) t.classList.add("hintpulse"); }); }
+  }
+}
+function submitCoreNone(){
+  if(remCore().length===0){
+    good(10,"정확해! 동사 뒤에 뼈대가 없다 → 1형식 냄새!");
+    setTimeout(()=>{ phase="adv"; renderPhase(); },500);
+  }else bad("동사 뒤를 다시 봐 — 아직 뼈대가 남아 있어!");
+}
+function submitMod(type){
+  const q=cur(); const s=getSel(); if(!s) return;
+  const hit=remMods(type).find(x=>x.m.r[0]===s[0]&&x.m.r[1]===s[1]);
+  if(hit){
+    modDone.push(hit.ix);
+    good(15,type==="adv"?"〈 부사어 〉 컷! ✂️":"( 형용사어 ) 컷! ✂️");
+    tokEls().forEach((t,j)=>{
+      if(inRange(j,hit.m.r)){ t.classList.remove("sel"); t.classList.add("mod-done");
+        if(j===hit.m.r[0]) t.classList.add(type+"-open"); if(j===hit.m.r[1]) t.classList.add(type+"-close"); }
+    });
+    selTok.clear();
+    const cont=()=>{
+      const rem=remMods(type).length;
+      if(rem===0) advanceModPhase(type);
+      else { renderPhase(); toast("좋아! "+(type==="adv"?"부사어":"형용사어")+" "+rem+"개 남음","good"); }
+    };
+    const koStep=()=>{ if(hit.m.ko) setTimeout(()=>askModKo(hit.m,cont),550); else setTimeout(cont,600); };
+    if(hit.m.tgt) setTimeout(()=>askTarget(hit.m,()=>koStep()),550);
+    else koStep();
+  }else{
+    bad("범위가 달라. 꾸밈말 덩어리를 다시 묶어봐!");
+    if(wrongInPhase>=2){ const m=remMods(type)[0]; if(m) tokEls().forEach((t,j)=>{ if(inRange(j,m.m.r)) t.classList.add("hintpulse"); }); }
+  }
+}
+function submitModNone(type){
+  if(remMods(type).length===0){
+    good(10,type==="adv"?"맞아, 부사어 없음!":"맞아, 형용사어 없음!");
+    setTimeout(()=>{ advanceModPhase(type); },500);
+  }else bad("아직 숨어 있는데? 👀");
+}
+function advanceModPhase(type){
+  if(type==="adv"){ phase="adj"; } else { phase="form"; }
+  renderPhase();
+}
+/* ===== 절 판별 · 수식 대상 · 구 해석 (STEP 2~4 확장 조작) ===== */
+function askClause(role,next){
+  setBanner("절 판별","방금 묶은 절은 어떤 절? 괄호를 골라!");
+  const c=$("controls"); c.innerHTML="";
+  [["n","[ ] 명사절","abtn rS"],["a","( ) 형용사절","abtn adj"],["d","〈 〉 부사절","abtn adv"]].forEach(p=>{
+    mkBtn(c,p[1],p[2],()=>{
+      if(p[0]===role.cl){
+        good(15,"절 판별 정답! 🧩"); paintClause(role.r);
+        setTimeout(next,550);
+      }else bad("문장의 뼈대 자리(주어·목적어)에 있으면 명사절!");
+    });
+  });
+}
+function paintClause(r){
+  tokEls().forEach((t,j)=>{ if(j===r[0]) t.classList.add("ncl-open"); if(j===r[1]) t.classList.add("ncl-close"); });
+}
+function askTarget(m,next){
+  pendingTgt={m:m,next:next};
+  setBanner("수식 대상","이 괄호가 꾸미는 말을 문장에서 탭!");
+  $("controls").innerHTML="";
+}
+function askModKo(m,next){
+  setBanner("구 해석","방금 묶은 구의 해석은?");
+  const c=$("controls"); c.innerHTML="";
+  [m.ko,...m.dk].sort(()=>Math.random()-.5).forEach(t=>{
+    const b=mkBtn(c,t,"josa prepc",()=>{
+      if(b.disabled) return;
+      if(t===m.ko){ [...c.children].forEach(x=>x.disabled=true); good(12,"구 해석 정답! ✏️"); setTimeout(next,500); }
+      else { b.disabled=true; bad("전치사·접속사의 뜻을 다시!"); }
+    });
+  });
+}
+function submitForm(f){
+  const q=cur();
+  if(f===q.form){
+    good(20,q.form+"형식 정답!");
+    smash();
+  }else{
+    bad("〈 〉 ( ) 빼고, 동사 뒤에 뭐가 남았는지 세어봐!");
+    if(wrongInPhase>=2) toast("힌트: "+(q.fh||"남은 뼈대의 개수!"),"info");
+  }
+}
+
+/* ================= SMASH → TRANS ================= */
+function smash(){
+  sSmash(); setTimeout(sFanfare,250);
+  $("smash").classList.add("on");
+  spawnFrags($("stage"),36,50,45,100);
+  spawnFrags($("stage"),14,25,35,60);
+  spawnFrags($("stage"),14,75,35,60);
+  setTimeout(()=>{
+    $("smash").classList.remove("on");
+    showStructure();
+    setupTrans();
+    phase="trans"; renderPhase();
+  },750);
+}
+function showStructure(){
+  const q=cur();
+  $("sentence").classList.add("small");
+  const st=$("ansStructure"); st.innerHTML="";
+  const parts=[];
+  q.roles.forEach(r=>parts.push({r:r.r,label:r.role}));
+  parts.push({r:q.verb,label:"V"});
+  q.mods.forEach(m=>parts.push({r:m.r,label:m.t}));
+  parts.sort((a,b)=>a.r[0]-b.r[0]);
+  const colors={S:"var(--s)",V:"var(--v)",C:"var(--c)",O:"var(--o)",IO:"#8B5CF6",DO:"#5B21B6",OC:"#0D9488",adv:"var(--adv)",adj:"var(--adj)"};
+  const fg={C:"#5B3E00"};
+  parts.forEach(p=>{
+    const words=q.tokens.slice(p.r[0],p.r[1]+1).join(" ").replace(/[.]/g,"");
+    const chip=document.createElement("span"); chip.className="ch";
+    chip.style.background=colors[p.label]; chip.style.color=fg[p.label]||"#fff";
+    chip.textContent=p.label==="adv"?"〈 "+words+" 〉":p.label==="adj"?"( "+words+" )":p.label+" · "+words;
+    st.appendChild(chip);
+  });
+  const fchip=document.createElement("span"); fchip.className="ch";
+  fchip.style.background="#EAF0FF"; fchip.style.color="var(--blue)";
+  fchip.textContent=q.form+"형식";
+  st.appendChild(fchip);
+  if(q.vb){
+    const vn=document.createElement("div");
+    vn.style.cssText="flex-basis:100%;width:100%;margin-top:6px;padding:8px 12px;border-radius:10px;background:#FFF6E0;border:1.5px solid #F0C34E;color:#7A5200;font-size:13px;font-weight:700;line-height:1.45;text-align:left;";
+    vn.textContent="💡 "+q.vb;
+    st.appendChild(vn);
+  }
+  st.classList.add("on");
+}
+function setupTrans(){
+  const q=cur();
+  const line=$("transLine"); line.innerHTML=""; blanks=[]; activeBlank=-1;
+  q.trans.forEach(p=>{
+    if(p.t!==undefined){
+      const sp=document.createElement("span"); sp.textContent=p.t; line.appendChild(sp);
+    }else{
+      const bl=document.createElement("span"); bl.className="blank"; bl.textContent="?";
+      const bi=blanks.length;
+      bl.onclick=()=>{ if(!bl.classList.contains("filled")){ sTap(); setActiveBlank(bi); } };
+      const bk={el:bl,ans:p.b,h:p.h||"",k:p.k,o:p.o,filled:false};
+      bk.w=Object.assign(genW(bk),p.w||{});
+      blanks.push(bk);
+      line.appendChild(bl);
+    }
+  });
+  // 조사 칩 구성: 기본 8개 + 이 문장에 필요한 특수 조사 (어미 빈칸은 자기 선택지를 따로 가짐)
+  const extras=[];
+  blanks.forEach(b=>{ if(b.k==="E") return; if(!JOSA_BASE.includes(b.ans[0])&&!extras.includes(b.ans[0])) extras.push(b.ans[0]); });
+  sentChips=[...JOSA_BASE,...extras].sort(()=>Math.random()-.5);
+  $("transWrap").classList.add("on");
+  setActiveBlank(0);
+}
+function setActiveBlank(i){
+  if(i<0||i>=blanks.length) return;
+  activeBlank=i;
+  blanks.forEach((b,j)=>b.el.classList.toggle("active",j===i&&!b.filled));
+  $("transHint").textContent="";
+  if(phase==="trans") renderTransChips();
+}
+function renderTransChips(){
+  const c=$("controls"); c.innerHTML="";
+  const b=blanks[activeBlank];
+  if(!b) return;
+  const chips=(b.k==="E"&&b.o)?[...b.o].sort(()=>Math.random()-.5):sentChips;
+  chips.forEach(j=>{
+    const btn=document.createElement("button"); btn.className="josa"; btn.textContent=j;
+    btn.onclick=()=>submitJosa(j,btn); c.appendChild(btn);
+  });
+}
+function nextUnfilled(){ return blanks.findIndex(b=>!b.filled); }
+function submitJosa(j,btnEl){
+  if(activeBlank<0||blanks[activeBlank].filled){ const n=nextUnfilled(); if(n<0) return; setActiveBlank(n); }
+  const b=blanks[activeBlank];
+  if(b.ans.includes(j)){
+    b.filled=true; b.el.textContent=j; b.el.classList.remove("active"); b.el.classList.add("filled");
+    good(12,b.k==="E"?"어미 정답! ⏱️":"조사 정답! ✏️");
+    const n=nextUnfilled();
+    if(n<0){
+      if(cur().gem&&sWrong===0){ score+=40; toast("💎 보물 노미스 클리어!  +40","good"); sFanfare(); spawnFrags($("stage"),26,50,40,90); updateHUD(); }
+      phase="vcheck"; setTimeout(()=>renderPhase(),500);
+    }
+    else setActiveBlank(n);
+  }else{
+    bad((b.w&&b.w[j])||(b.k==="E"?"시제가 맞나? 영어 동사를 다시 봐!":"조사를 다시 생각해봐!"));
+    b.el.classList.remove("wrongflash"); void b.el.offsetWidth; b.el.classList.add("wrongflash");
+    if(wrongInPhase>=2&&b.h) $("transHint").textContent="힌트: "+b.h;
+  }
+}
+
+function spawnFrags(parent,n,cx,cy,base){
+  const stage=parent||$("stage"); n=n||16; cx=cx==null?50:cx; cy=cy==null?45:cy; base=base||80;
+  const colors=["#2D3E8F","#F03E68","#F2B32A","#F07D1A","#1FA05C","#1E4FD8","#8B5CF6","#0D9488"];
+  for(let k=0;k<n;k++){
+    const f=document.createElement("div"); f.className="frag";
+    const sz=8+Math.random()*16; f.style.width=sz+"px"; f.style.height=sz+"px";
+    f.style.background=colors[k%colors.length];
+    f.style.left=cx+"%"; f.style.top=cy+"%";
+    const ang=Math.random()*Math.PI*2, dist=base+Math.random()*180;
+    f.animate([{transform:"translate(0,0) rotate(0deg)",opacity:1},
+      {transform:`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist+60}px) rotate(${Math.random()*360}deg)`,opacity:0}],
+      {duration:700+Math.random()*300,easing:"cubic-bezier(.2,.8,.4,1)"});
+    stage.appendChild(f); setTimeout(()=>f.remove(),1100);
+  }
+}
+/* ===== 전치사 러시 ===== */
+function renderPrepRound(){
+  phase="prep"; wrongInPhase=0; clearHints();
+  $("transWrap").classList.remove("on"); $("ansStructure").classList.remove("on"); $("smash").classList.remove("on");
+  $("progTxt").textContent=(qIdx+1)+" / "+CURSET.items.length;
+  $("progFill").style.width=(qIdx/CURSET.items.length*100)+"%";
+  const q=cur();
+  $("sentence").classList.remove("small");
+  $("sentence").innerHTML='<div class="prep-en">'+q.en+'</div>';
+  setBanner("전치사 러시","알맞은 우리말 해석을 골라라!");
+  toast("","info");
+  const c=$("controls"); c.innerHTML="";
+  const correct=q.n+q.a;
+  const opts=[correct,...q.d.map(s=>q.n+s)].sort(()=>Math.random()-.5);
+  opts.forEach(t=>{
+    const b=document.createElement("button"); b.className="josa prepc"; b.textContent=t;
+    b.onclick=()=>{
+      if(b.disabled) return;
+      if(t===correct){
+        [...c.children].forEach(x=>x.disabled=true);
+        good(12,"전치사 정답! 🧩");
+        setTimeout(nextPrep,550);
+      }else{
+        bad("뜻을 다시 생각해봐!");
+        b.disabled=true;
+        if(wrongInPhase>=2) [...c.children].forEach(x=>{ if(x.textContent===correct) x.classList.add("hintpulse"); });
+      }
+    };
+    c.appendChild(b);
+  });
+}
+function nextPrep(){
+  qIdx++;
+  if(qIdx>=CURSET.items.length) finishSet();
+  else renderPrepRound();
+}
+function nextRound(){
+  qIdx++;
+  if(qIdx>=CURSET.items.length) finishSet();
+  else startRound();
+}
+function finishSet(){
+  const total=nCorrect+nWrong;
+  const acc=total?Math.round(nCorrect/total*100):100;
+  if(CURSET.battle){ finishBattle(acc); return; }
+  if(CURSET.hw){ finishHW(acc); return; }
+  $("btnRetry").style.display="";
+  const stars=acc>=95?3:acc>=80?2:1;
+  saveBest(CURSET.id,score,stars);
+  /* 기준학생앱 연동 훅: 결과 레코드를 로그로 쌓고 부모 앱에 전달 */
+  const rec={app:"ppg-arena",student:STU,unit:CURSET.id,unitName:CURSET.num,score:score,accuracy:acc,stars:stars,ts:Date.now()};
+  try{ const k="ppg_log_"+STU; const L=JSON.parse(localStorage.getItem(k)||"[]"); L.push(rec); localStorage.setItem(k,JSON.stringify(L.slice(-200))); }catch(e){}
+  try{ if(window.parent&&window.parent!==window) window.parent.postMessage({type:"PPG_ARENA_RESULT",data:rec},"*"); }catch(e){}
+  try{ if(typeof window.ARENA_ONRESULT==="function") window.ARENA_ONRESULT(rec); }catch(e){}
+  const b=loadBest(CURSET.id);
+  $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("rScore").textContent=score;
+  $("rAcc").textContent=acc+"%";
+  $("rBest").textContent=Math.max(b.score,score);
+  $("rTitle").textContent=stars===3?"완벽한 뽀개기!":stars===2?"세트 클리어!":"클리어! 한 번 더?";
+  $("rReward").textContent=score>=REWARD_SCORE
+    ?"🎁 상품 기준 "+REWARD_SCORE+"점 돌파! 이 화면을 원장님께 보여주세요"
+    :"🎁 상품("+REWARD_SCORE+"점)까지 "+(REWARD_SCORE-score)+"점!";
+  show("result");
+  sFanfare();
+  spawnFrags($("result"),30,50,35,120);
+  setTimeout(()=>{ spawnFrags($("result"),20,25,25,90); spawnFrags($("result"),20,75,25,90); },450);
+}
+
+/* ================= FEEDBACK ================= */
+function good(base,msg){
+  combo++; nCorrect++;
+  const pts=base+Math.min(combo,10)*2;
+  score+=pts; sGood();
+  toast(msg+"  +"+pts,"good");
+  spawnFrags($("stage"),6+Math.min(combo,8)*2,35+Math.random()*30,30,40);
+  if(combo>=2) burst(combo+" COMBO!");
+  updateHUD(); clearHints();
+}
+function bad(msg){
+  combo=0; nWrong++; wrongInPhase++; sWrong++;
+  score=Math.max(0,score-5); sBad();
+  $("sentence").classList.remove("shake"); void $("sentence").offsetWidth; $("sentence").classList.add("shake");
+  toast(msg+"  -5","bad"); updateHUD();
+}
+function toast(msg,cls){ const t=$("toast"); t.textContent=msg; t.className="toast "+(cls||""); }
+function updateHUD(){
+  $("scoreTxt").textContent=score;
+  $("comboTxt").textContent=combo>=2?"🔥 x"+combo:"";
+}
+function burst(txt){
+  const b=document.createElement("div"); b.className="combo-burst"; b.textContent=txt;
+  b.style.left=(40+Math.random()*20)+"%"; b.style.top="18%";
+  $("stage").appendChild(b); setTimeout(()=>b.remove(),850);
+}
+function clearHints(){ document.querySelectorAll(".hintpulse").forEach(e=>e.classList.remove("hintpulse")); }
+
+/* ================= NAV ================= */
+$("btnBack").onclick=()=>{ sTap(); backToMap(); };
+$("btnHome").onclick=()=>{ sTap(); backToMap(); };
+$("btnRetry").onclick=()=>{ sTap(); if(CURSET&&CURSET.id==="battle"){ backToMap(); return; } launchUnit(CURSET.id); };
+$("btClose").onclick=()=>{ sTap(); $("btOv").classList.remove("on"); };
+$("btOv").onclick=e=>{ if(e.target===$("btOv")) $("btOv").classList.remove("on"); };
+function renderStu(){
+  const g=$("stuGrid"); g.innerHTML="";
+  stuList().forEach(n=>{
+    let cl=0;
+    ORDER.forEach(id=>{ try{ const b=JSON.parse(localStorage.getItem("ppg_"+n+"_"+id)); if(b&&b.stars>=1) cl++; }catch(e){} });
+    const d=document.createElement("button");
+    d.className="ubtn"+(n===STU?" cur":"");
+    d.innerHTML=`${n}<s>★${cl}</s><em class="stux">✕</em>`;
+    d.onclick=ev=>{
+      if(ev.target.classList&&ev.target.classList.contains("stux")){
+        ev.stopPropagation();
+        const left=stuList().filter(x=>x!==n);
+        saveStuList(left);
+        if(STU===n) setStu(left[0]||"");
+        renderStu(); return;
+      }
+      sTap(); setStu(n); renderHome(); show("home");
+    };
+    g.appendChild(d);
+  });
+}
+$("btnStu").onclick=()=>{ sTap(); renderStu(); show("stupage"); };
+$("stuBack").onclick=()=>{ sTap(); show("home"); };
+$("stuAdd").onclick=()=>{
+  const v=$("stuName").value.trim(); if(!v) return;
+  const l=stuList(); if(!l.includes(v)){ l.push(v); saveStuList(l); }
+  setStu(v); $("stuName").value="";
+  sTap(); renderHome(); show("home");
+};
+$("spBack").onclick=()=>{ sTap(); renderHome(); show("home"); };
+$("btnUnlockAll").onclick=()=>{ sTap();
+  ORDER.forEach(id=>{ const b=loadBest(id); saveBest(id,b.score,Math.max(b.stars,1)); });
+  renderHome();
+};
+document.body.addEventListener("touchstart",()=>ac(),{once:true});
+document.body.addEventListener("click",()=>ac(),{once:true});
+/* ===== 인트로: 시네마틱 시퀀스 (파티클 + 플래시 + 셰이크) ===== */
+const REWARD_SCORE=400;
+let iRAF=null,iParts=[],iCtx=null,iW=0,iH=0,iTimers=[],iScene=0,introDone=false;
+function iResize(){ const c=$("iCanvas"); iW=c.width=c.clientWidth; iH=c.height=c.clientHeight; }
+function iBurst(x,y,n,colors){
+  for(let k=0;k<n;k++){ const a=Math.random()*Math.PI*2,sp=2.5+Math.random()*7.5;
+    iParts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,dl:.012+Math.random()*.02,s:2+Math.random()*4,c:colors[k%colors.length],st:0}); }
+}
+function iLoop(){
+  if(introDone) return;
+  iCtx.clearRect(0,0,iW,iH);
+  if(iParts.filter(p=>p.st).length<80){
+    iParts.push({x:-30,y:Math.random()*iH,vx:7+Math.random()*11,vy:(Math.random()-.5)*.4,l:1,dl:0,s:1+Math.random()*2,c:Math.random()<.88?"#3A415C":"#F5C544",st:1});
+  }
+  iParts=iParts.filter(p=>p.l>0);
+  iParts.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.st){ if(p.x>iW+40) p.l=0; } else { p.vy+=.09; p.l-=p.dl; }
+    iCtx.globalAlpha=Math.max(p.l,0)*(p.st?.4:1);
+    iCtx.strokeStyle=iCtx.fillStyle=p.c;
+    if(p.st){ iCtx.lineWidth=p.s*.7; iCtx.beginPath(); iCtx.moveTo(p.x-p.vx*3.2,p.y); iCtx.lineTo(p.x,p.y); iCtx.stroke(); }
+    else{ iCtx.beginPath(); iCtx.arc(p.x,p.y,p.s,0,7); iCtx.fill(); }
+  });
+  iCtx.globalAlpha=1;
+  iRAF=requestAnimationFrame(iLoop);
+}
+function iFlashFx(){ const f=$("iFlash"); f.classList.add("on"); requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove("on"))); }
+function iShake(){ const el=$("intro"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+function iRing(){ const r=document.createElement("div"); r.className="i-ring"; $("intro").appendChild(r); setTimeout(()=>r.remove(),850); }
+function iT(fn,t){ iTimers.push(setTimeout(fn,t)); }
+function iClear(){ iTimers.forEach(clearTimeout); iTimers=[]; }
+const FLOATWORDS=["structure","verb","subject","clause","phrase","object","modify","grammar","complement","syntax","bracket","skeleton"];
+function scene1(){
+  iScene=1; const box=$("introBox");
+  let ws="";
+  FLOATWORDS.forEach(w=>{ ws+=`<span class="iw" style="left:${4+Math.random()*86}%;top:${6+Math.random()*84}%;--r:${(Math.random()*30-15).toFixed(0)}deg;font-size:${13+Math.random()*17}px;animation-delay:-${(Math.random()*3).toFixed(1)}s">${w}</span>`; });
+  box.innerHTML=ws+`<div id="il1"></div><div id="il2"></div>`;
+  iT(()=>{ $("il1").innerHTML=`<div class="i-line1">단어는 다 아는데…</div>`; },450);
+  iT(()=>{ $("il2").innerHTML=`<div class="i-slam">해석이 <span class="i-amber">안 된다?</span></div>`; iFlashFx(); iShake(); iBurst(iW/2,iH/2,36,["#F5C544","#FF3D6E","#3D6CFF","#ffffff"]); },1550);
+  iT(scene2,3400);
+}
+function scene2(){
+  iScene=2; const box=$("introBox");
+  box.innerHTML=`<div class="i-slam" style="font-size:clamp(30px,6vw,64px)">문장은 암기가 아니라</div>
+    <div class="i-slam" style="animation-delay:.55s;font-size:clamp(48px,9.5vw,104px)"><span class="i-amber i-glitch">구조</span>다.</div>`;
+  iT(()=>{ iFlashFx(); iShake(); iBurst(iW/2,iH*.58,30,["#F5C544","#ffffff","#3D6CFF"]); },680);
+  iT(scene3,2700);
+}
+function scene3(){
+  iScene=3; const box=$("introBox");
+  const toks=["The","baby","is","sleeping."];
+  box.innerHTML=`<div class="i-line1" style="margin-bottom:22px">이렇게 뽀갠다 ▼</div>
+    <div class="i-tokrow">${toks.map((t,k)=>`<span class="i-tok" id="itk${k}" style="animation-delay:${(.12*k).toFixed(2)}s">${t}</span>`).join("")}</div>
+    <div id="istampWrap"></div>`;
+  iT(()=>{ $("itk2").classList.add("vred"); $("itk3").classList.add("vred"); iShake(); iBurst(iW/2+50,iH/2,16,["#FF3D6E","#ffffff"]); },1150);
+  iT(()=>{ $("itk0").classList.add("snavy"); $("itk1").classList.add("snavy"); iBurst(iW/2-90,iH/2,14,["#8DA0FF","#ffffff"]); },1800);
+  iT(()=>{ $("istampWrap").innerHTML=`<div class="i-stamp">1형식!</div>`; iFlashFx(); iShake(); iRing(); iBurst(iW/2,iH/2,42,["#F5C544","#E8A33D","#ffffff"]); },2500);
+  iT(scene4,4000);
+}
+function scene4(){
+  iScene=4; const box=$("introBox");
+  const ko="문장뽀개기";
+  box.innerHTML=`
+   <div class="i-titleKo">${[...ko].map((c,k)=>`<span style="animation-delay:${(.09*k).toFixed(2)}s">${c}</span>`).join("")}</div>
+   <div class="i-arena" style="animation-delay:.72s">ARENA</div>
+   <div class="i-tap" style="animation-delay:1.15s">TAP TO START</div>`;
+  [...ko].forEach((c,k)=>iT(()=>{ iBurst(iW/2+(k-2)*64,iH/2-70,8,["#5B8CFF","#ffffff"]); },90*k+380));
+  iT(()=>{ iFlashFx(); iShake(); iRing(); iBurst(iW/2,iH/2+30,60,["#F5C544","#E8A33D","#CE7489","#ffffff","#5B8CFF"]); },780);
+}
+function playIntro(){
+  $("introBox").innerHTML=`
+   <div class="i-crumb">KIMKIJUN ENGLISH / SENTENCE TRAINING</div>
+   <div class="i-big2"><span class="ltw"><i class="lt" style="--c:#4285F4;--d:.15s;--p:0s">문</i><i class="lt" style="--c:#EA4335;--d:.27s;--p:.45s">장</i><i class="lt" style="--c:#FBBC04;--d:.39s;--p:.9s">뽀</i><i class="lt" style="--c:#34A853;--d:.51s;--p:1.35s">개</i><i class="lt" style="--c:#4285F4;--d:.63s;--p:1.8s">기</i></span><span class="a">ARENA</span></div>
+   <div class="i-sub2">동사를 찾고 · 꾸밈을 빼고 · 뼈대로 해석한다</div>
+   <div class="i-art"><svg viewBox="0 0 1344 475" xmlns="http://www.w3.org/2000/svg">
+<style>
+.cap{animation:aDrift var(--t,4s) ease-in-out infinite alternate}
+.ride{animation:aRide var(--r,4s) ease-in-out infinite alternate}
+.bob{animation:aBob var(--t,3s) ease-in-out infinite alternate}
+@keyframes aDrift{from{transform:translateX(-8px)}to{transform:translateX(8px)}}
+@keyframes aRide{from{transform:translateX(0)}to{transform:translateX(var(--dx,-200px))}}
+@keyframes aBob{from{transform:translateY(-10px)}to{transform:translateY(10px)}}
+</style>
+<defs><linearGradient id="ig" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#101A38" stop-opacity=".32"/>
+<stop offset=".42" stop-color="#101A38" stop-opacity="0"/>
+<stop offset=".82" stop-color="#ffffff" stop-opacity="0"/>
+<stop offset="1" stop-color="#ffffff" stop-opacity=".38"/>
+</linearGradient></defs>
+
+<circle class="bob" style="--t:2.9s" cx="90" cy="130" r="36" fill="#B8D2FA" /><g id="blue-capsule" class="cap" style="--t:3.6s"><rect x="160" y="88" width="480" height="84" rx="42" fill="#4285F4" /><circle class="ride" style="--r:4.2s;--dx:-396px" cx="598" cy="130" r="34" fill="#2165D9" /><rect x="160" y="88" width="480" height="84" rx="42" fill="url(#ig)" /></g><circle class="bob" style="--t:3.5s" cx="710" cy="130" r="36" fill="#34A853" /><g id="mint-capsule" class="cap" style="--t:4.3s"><rect x="780" y="88" width="420" height="84" rx="42" fill="#BFE8C8" /><circle class="ride" style="--r:3.4s;--dx:-336px" cx="1158" cy="130" r="34" fill="#34A853" /><rect x="780" y="88" width="420" height="84" rx="42" fill="url(#ig)" /></g><g id="yellow-capsule" class="cap" style="--t:3.1s"><rect x="70" y="213" width="380" height="84" rx="42" fill="#FBBC04" /><circle class="ride" style="--r:3.8s;--dx:-296px" cx="408" cy="255" r="34" fill="#F2A000" /><rect x="70" y="213" width="380" height="84" rx="42" fill="url(#ig)" /></g><g id="red-capsule" class="cap" style="--t:4.0s"><rect x="520" y="213" width="560" height="84" rx="42" fill="#EA4335" /><circle class="ride" style="--r:4.6s;--dx:-476px" cx="1038" cy="255" r="34" fill="#C92720" /><rect x="520" y="213" width="560" height="84" rx="42" fill="url(#ig)" /></g><circle class="bob" style="--t:3.2s" cx="1150" cy="255" r="36" fill="#F7CCD4" /><circle class="bob" style="--t:4.1s" cx="1270" cy="255" r="36" fill="#4285F4" /><circle class="bob" style="--t:2.7s" cx="90" cy="380" r="36" fill="#BFE8C8" /><circle class="bob" style="--t:3.8s" cx="210" cy="380" r="36" fill="#FFE397" /><g id="green-capsule" class="cap" style="--t:3.4s"><rect x="300" y="338" width="440" height="84" rx="42" fill="#34A853" /><circle class="ride" style="--r:3.1s;--dx:-356px" cx="698" cy="380" r="34" fill="#079447" /><rect x="300" y="338" width="440" height="84" rx="42" fill="url(#ig)" /></g><g id="pastel-blue-capsule" class="cap" style="--t:3.8s"><rect x="810" y="338" width="400" height="84" rx="42" fill="#B8D2FA" /><circle class="ride" style="--r:3.9s;--dx:-316px" cx="1168" cy="380" r="34" fill="#397DEF" /><rect x="810" y="338" width="400" height="84" rx="42" fill="url(#ig)" /></g><circle class="bob" style="--t:3.3s" cx="1280" cy="380" r="36" fill="#FBBC04" />
+</svg></div>
+   <div class="i-tap" style="animation-delay:1s">TAP TO START</div>`;
+  $("intro").onclick=endIntro;
+}
+function endIntro(){
+  iClear(); introDone=true; cancelAnimationFrame(iRAF);
+  const el=$("intro"); el.classList.add("off");
+  setTimeout(()=>{ el.style.display="none"; },550);
+  if(!STU&&!window.EXT_STU){ renderStu(); show("stupage"); }
+}
+/* 기준학생앱에서 진입: ?stu=이름 또는 #stu-이름 으로 학생 자동 선택 */
+(function(){ try{
+  let ext=null;
+  try{ ext=new URLSearchParams(location.search).get("stu"); }catch(e){}
+  if(!ext){ const m=location.hash.match(/^#stu-(.+)$/); if(m) ext=m[1]; }
+  if(ext){ setStu(decodeURIComponent(ext)); window.EXT_STU=true; }
+  try{ const s2=new URLSearchParams(location.search).get("sid"); if(s2) window.EXT_SID=decodeURIComponent(s2); }catch(e){}
+}catch(e){} })();
+
+/* ================= 숙제(HW) 모드 — 주간 링크 전용 ================= */
+const HW_UNITS={
+ 1:{n:"1주 · 전치사구 ① (핵심 10)",u:["pA"],pick:0},
+ 2:{n:"2주 · 전치사구 ②③ (문장 속 해석)",u:["pS"],pick:10},
+ 3:{n:"3주 · 동명사",u:["g4"],pick:10},
+ 4:{n:"4주 · to부정사 ① (명사·형용사적)",u:["g5"],pick:10},
+ 5:{n:"5주 · to부정사 ② (부사적 · O+to V)",u:["g5","f5"],pick:10},
+ 6:{n:"6주 · 분사 ★STAGE Ⅰ 마무리",u:["g6"],pick:10},
+ 7:{n:"7주 · 명사절",u:["c1"],pick:10},
+ 8:{n:"8주 · 의문사절",u:["c1w"],pick:10},
+ 9:{n:"9주 · 관계대명사절",u:["c2"],pick:10},
+ 10:{n:"10주 · 관계부사절·부사절 ★STAGE Ⅱ 마무리",u:["c2b","c3"],pick:10},
+ 11:{n:"11주 · 도치·There·비교",u:["c4","g8"],pick:10},
+ 12:{n:"12주 · 가정법 + 기출 ★수료",u:["g7","boss"],pick:10}
+};
+function buildHWSet(w){
+  const def=HW_UNITS[w];
+  let items=[],kind=null;
+  def.u.forEach(id=>{ const s=unitById(id); if(!s||!s.items)return; if(s.kind)kind=s.kind; items.push(...s.items); });
+  items=[...items].sort(()=>Math.random()-.5);
+  if(def.pick) items=items.slice(0,def.pick);
+  const st={id:"hw",num:"📘 숙제",name:def.n,pattern:def.n,items:items,hw:{w:w}};
+  if(kind) st.kind=kind;
+  return st;
+}
+backToMap=function(){ try{ location.replace(location.pathname+location.search); }catch(e){ location.reload(); } };
+$("btnRetry").onclick=()=>{ sTap(); if(CURSET&&CURSET.hw) beginSet(buildHWSet(CURSET.hw.w)); else backToMap(); };
+$("btnHome").onclick=()=>{ sTap(); backToMap(); };
+async function finishHW(acc){
+  const stars=acc>=95?3:acc>=80?2:1;
+  $("btnRetry").style.display="";
+  $("rStars").textContent="★".repeat(stars)+"☆".repeat(3-stars);
+  $("rScore").textContent=score;
+  $("rAcc").textContent=acc+"%";
+  $("rBest").textContent="—";
+  $("rTitle").textContent="📘 숙제 제출 완료!";
+  $("rReward").textContent=(window.HWNAME||"")+" · 결과가 선생님께 바로 전송됐어요";
+  show("result"); sFanfare(); spawnFrags($("result"),26,50,35,110);
+  try{ fbPostA("hwDone/"+window.HWT,{name:window.HWNAME||"",w:(CURSET.hw&&CURSET.hw.w)||0,score:score,accuracy:acc,stars:stars,ts:Date.now()}); }catch(e){}
+}
+function hwCardHTML(t,d){ return '<div style="background:#fff;border-radius:22px;padding:30px 26px;max-width:460px;width:100%;box-shadow:0 18px 44px rgba(25,55,135,.14);text-align:center;font-family:\'Noto Sans KR\',sans-serif;color:#13203F;">'
+ +'<div style="font-family:\'Gothic A1\';font-weight:900;font-size:22px;letter-spacing:-.5px;">'+t+'</div>'
+ +'<div style="margin-top:10px;font-size:14px;color:#5A6A8C;line-height:1.6;">'+d+'</div><div id="hwBody" style="margin-top:18px;text-align:left;"></div></div>'; }
+function hwGate(){ let g=document.getElementById("hwgate"); if(!g){ g=document.createElement("div"); g.id="hwgate"; g.style.cssText="position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:#E9EEF7;padding:20px;overflow-y:auto;"; document.body.appendChild(g);} g.style.display="flex"; return g; }
+async function hwStudent(){
+  const g=hwGate(); g.innerHTML=hwCardHTML("📘 문장뽀개기 숙제","확인 중…");
+  const L=await fbGetA("hwlink/"+window.HWT);
+  if(!L||!L.w||!HW_UNITS[L.w]){ g.innerHTML=hwCardHTML("🔒 쓸 수 없는 링크예요","이번 주 숙제 링크는<br>반 단체톡에서 새로 받아 주세요!"); return; }
+  if(Date.now()>Number(L.exp||0)){ g.innerHTML=hwCardHTML("⏰ 기한이 지났어요","이 숙제는 기한이 끝났어요.<br>새 링크는 수업 후 단체톡에서!"); return; }
+  const def=HW_UNITS[L.w];
+  g.innerHTML=hwCardHTML("📘 "+def.n,"이름을 쓰고 시작을 누르면 바로 시작!<br>다 풀면 결과가 선생님께 전송돼요.");
+  const b=document.getElementById("hwBody");
+  b.innerHTML='<input id="hwName" placeholder="이름" style="width:100%;box-sizing:border-box;height:48px;border:1.5px solid #C9D8F5;border-radius:14px;padding:0 16px;font-size:15px;font-family:inherit;outline:none;">'
+   +'<button id="hwGo" style="width:100%;height:50px;margin-top:10px;border:none;border-radius:14px;background:#2E6BFF;color:#fff;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;">시작 ▶</button>'
+   +'<div style="margin-top:10px;font-size:11.5px;color:#8DA0C8;text-align:center;">기한: '+new Date(Number(L.exp)).toLocaleDateString("ko-KR",{month:"long",day:"numeric"})+'까지</div>';
+  document.getElementById("hwGo").onclick=()=>{
+    const n=document.getElementById("hwName").value.trim();
+    if(!n){ document.getElementById("hwName").style.borderColor="#E23D5A"; return; }
+    window.HWNAME=n; try{ setStu(n); }catch(e){}
+    g.style.display="none";
+    beginSet(buildHWSet(L.w));
+  };
+}
+async function hwTeacher(){
+  const g=hwGate(); g.innerHTML=hwCardHTML("🔑 선생님 전용","숙제 링크를 만드는 곳입니다.");
+  const b=document.getElementById("hwBody");
+  b.innerHTML='<input id="hwPw" type="password" placeholder="비밀번호" style="width:100%;box-sizing:border-box;height:46px;border:1.5px solid #C9D8F5;border-radius:12px;padding:0 14px;font-family:inherit;">'
+   +'<button id="hwPwGo" style="width:100%;height:46px;margin-top:8px;border:none;border-radius:12px;background:#13203F;color:#fff;font-weight:800;font-family:inherit;cursor:pointer;">들어가기</button>';
+  document.getElementById("hwPwGo").onclick=async()=>{
+    const pw=await fbGetA("pw");
+    if(document.getElementById("hwPw").value.trim()!==String(pw||"admin1234")){ document.getElementById("hwPw").style.borderColor="#E23D5A"; return; }
+    hwPanel(g);
+  };
+  document.getElementById("hwPw").onkeydown=e=>{ if(e.key==="Enter") document.getElementById("hwPwGo").click(); };
+}
+async function hwPanel(g){
+  g.innerHTML=hwCardHTML("📘 숙제 링크 만들기","회차를 고르고 만들기를 누르면<br>기한이 있는 링크가 나옵니다.");
+  const b=document.getElementById("hwBody");
+  let opts=""; Object.keys(HW_UNITS).forEach(k=>{ opts+='<option value="'+k+'">'+HW_UNITS[k].n+'</option>'; });
+  b.innerHTML='<select id="hwW" style="width:100%;height:46px;border:1.5px solid #C9D8F5;border-radius:12px;padding:0 10px;font-family:inherit;background:#fff;">'+opts+'</select>'
+   +'<select id="hwD" style="width:100%;height:42px;margin-top:8px;border:1.5px solid #C9D8F5;border-radius:12px;padding:0 10px;font-family:inherit;background:#fff;">'
+   +'<option value="7">7일 (다음 수업까지)</option><option value="3">3일</option><option value="14">14일</option></select>'
+   +'<button id="hwMk" style="width:100%;height:48px;margin-top:10px;border:none;border-radius:12px;background:#2E6BFF;color:#fff;font-weight:800;font-family:inherit;cursor:pointer;">링크 만들기</button>'
+   +'<div id="hwOut" style="margin-top:12px;"></div>'
+   +'<div id="hwList" style="margin-top:16px;border-top:1px solid #E4ECFA;padding-top:12px;font-size:12.5px;"></div>';
+  document.getElementById("hwMk").onclick=async()=>{
+    const w=document.getElementById("hwW").value, d=Number(document.getElementById("hwD").value)||7;
+    const tok=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,4);
+    await fbPutA("hwlink/"+tok,{w:Number(w),exp:Date.now()+d*864e5,made:Date.now()});
+    const url=location.origin+"/hw.html?t="+tok;
+    document.getElementById("hwOut").innerHTML='<div style="background:#EAF0FF;border:1.5px solid #B9CDF2;border-radius:12px;padding:12px;font-size:12.5px;word-break:break-all;">'+url+'</div>'
+     +'<button id="hwCp" style="width:100%;height:42px;margin-top:8px;border:none;border-radius:12px;background:#13203F;color:#fff;font-weight:800;font-family:inherit;cursor:pointer;">📋 링크 복사 → 단체톡에 붙여넣기</button>';
+    document.getElementById("hwCp").onclick=()=>{ try{ navigator.clipboard.writeText("📘 이번 주 문장뽀개기 숙제\n"+HW_UNITS[w].n+"\n"+url); document.getElementById("hwCp").textContent="복사 완료!"; }catch(e){} };
+    hwListDraw();
+  };
+  hwListDraw();
+}
+async function hwListDraw(){
+  const box=document.getElementById("hwList"); if(!box)return;
+  const all=await fbGetA("hwlink")||{};
+  const keys=Object.keys(all).sort((a,b)=>((all[b]&&all[b].made)||0)-((all[a]&&all[a].made)||0)).slice(0,8);
+  if(!keys.length){ box.innerHTML="아직 만든 링크가 없습니다."; return; }
+  box.innerHTML="<b>최근 링크</b>";
+  for(const k of keys){
+    const L=all[k]||{}; const dead=Date.now()>Number(L.exp||0);
+    const done=await fbGetA("hwDone/"+k);
+    const names=done?[...new Set(Object.values(done).map(x=>x&&x.name).filter(Boolean))]:[];
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0F3FA;";
+    row.innerHTML='<span style="flex:1;">'+(((HW_UNITS[L.w]||{}).n)||("회차 "+L.w))
+     +'<br><span style="color:'+(dead?"#E23D5A":"#8DA0C8")+';">'+(dead?"만료됨":("~"+new Date(Number(L.exp)).toLocaleDateString()))+' · 제출 '+names.length+'명'+(names.length?': '+names.join(", "):'')+'</span></span>';
+    const del=document.createElement("button");
+    del.textContent="끊기"; del.style.cssText="border:1px solid #E23D5A;color:#E23D5A;background:#fff;border-radius:8px;padding:5px 10px;font-family:inherit;cursor:pointer;font-size:11.5px;flex:none;";
+    del.onclick=async()=>{ await fbDelA("hwlink/"+k); hwListDraw(); };
+    row.appendChild(del); box.appendChild(row);
+  }
+}
+function hwBoot(){
+  try{ window.HWT=new URLSearchParams(location.search).get("t"); }catch(e){}
+  try{ $("intro").style.display="none"; introDone=true; iClear(); cancelAnimationFrame(iRAF); }catch(e){}
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
+  if(window.HWT) hwStudent(); else hwTeacher();
+}
+hwBoot();
+
+</script>
+</body>
+</html>

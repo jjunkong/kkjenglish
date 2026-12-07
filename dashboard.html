@@ -439,6 +439,7 @@ table.xtb tr.bad td{color:var(--no);background:var(--no-w);}
     <button class="ghost" id="reload">새로고침</button>
     <button class="ghost pri" id="smsbtn">문자 일괄 발송</button>
     <button class="ghost" id="stubtn">학생 정보 업로드</button>
+    <button class="ghost" id="hwbtn" title="문장뽀개기 주간 숙제 링크 만들기">문뽀 숙제</button>
     <button class="ghost" id="ntcbtn" title="수업자료로 학부모 공지 초안 만들기">공지 만들기</button>
     <button class="ghost" id="extbtn" title="외부 성적 연동 설정">연동</button>
     <button class="ghost" id="toadmin">원장방</button>
@@ -462,6 +463,20 @@ table.xtb tr.bad td{color:var(--no);background:var(--no-w);}
   </div>
 </div>
 
+<div id="hwmodal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(11,26,56,.45);align-items:center;justify-content:center;padding:20px;">
+  <div class="xbox">
+    <h3>📘 문뽀 숙제 링크</h3>
+    <p class="xdesc">주차를 고르고 만들기를 누르면 <b>기한이 있는 숙제 링크</b>가 나옵니다. 복사해서 반 단체톡에 붙여넣으세요. 기한이 지나면 링크는 자동으로 잠겨서 밖으로 돌아도 쓸 수 없습니다.</p>
+    <select id="hwW" class="pick"></select>
+    <select id="hwD" class="pick" style="margin-top:8px;">
+      <option value="7">7일 (다음 수업까지)</option><option value="3">3일</option><option value="14">14일</option>
+    </select>
+    <button class="xgo" id="hwMk" style="width:100%;margin-top:10px;height:42px;">링크 만들기</button>
+    <div id="hwOut" style="margin-top:12px;"></div>
+    <div id="hwList" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px;font-size:12px;"></div>
+    <div class="xfoot"><button class="ghost" id="hwClose">닫기</button></div>
+  </div>
+</div>
 <div id="smodal">
   <div class="xbox">
     <h3>학생 정보 일괄 업로드</h3>
@@ -2504,6 +2519,50 @@ function chart(rows){
   if(skipped)wrap.appendChild(el('div','warn',`분모(전체 문제수)가 없는 예전 기록 ${skipped}건은 정답률을 낼 수 없어 제외했습니다.`));
   return wrap;
 }
+/* ===== 문뽀 주간 숙제 링크 (hw.html 연동) ===== */
+const fbDel=async p=>{try{await fetch(`${FB}/${p}.json`,{method:'DELETE'});}catch{}};
+const HWU={1:'1주 · 전치사구 ① (핵심 10)',2:'2주 · 전치사구 ②③ (문장 속 해석)',3:'3주 · 동명사',4:'4주 · to부정사 ① (명사·형용사적)',5:'5주 · to부정사 ② (부사적 · O+to V)',6:'6주 · 분사 ★STAGE Ⅰ 마무리',7:'7주 · 명사절',8:'8주 · 의문사절',9:'9주 · 관계대명사절',10:'10주 · 관계부사절·부사절 ★STAGE Ⅱ 마무리',11:'11주 · 도치·There·비교',12:'12주 · 가정법 + 기출 ★수료'};
+$('hwbtn').onclick=()=>{
+  const s=$('hwW'); s.innerHTML='';
+  Object.keys(HWU).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=HWU[k];s.appendChild(o);});
+  $('hwOut').innerHTML='';
+  $('hwmodal').style.display='flex';
+  hwListDraw();
+};
+$('hwClose').onclick=()=>$('hwmodal').style.display='none';
+$('hwmodal').onclick=e=>{if(e.target===$('hwmodal'))$('hwmodal').style.display='none';};
+$('hwMk').onclick=async()=>{
+  const w=$('hwW').value, days=Number($('hwD').value)||7;
+  const tok=Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,4);
+  const ok=await fbSet(`hwlink/${tok}`,{w:Number(w),exp:Date.now()+days*864e5,made:Date.now()});
+  if(!ok){$('hwOut').innerHTML='<div class="warn">저장에 실패했습니다. Firebase 규칙에 hwlink 쓰기 허용이 필요합니다.</div>';return;}
+  const url=location.origin+'/hw.html?t='+tok;
+  $('hwOut').innerHTML='<div style="background:var(--brand-w);border:1.5px solid var(--brand);border-radius:10px;padding:11px;font-size:12px;word-break:break-all;">'+url+'</div>'
+    +'<button class="xtpl2" id="hwCp" style="margin-top:8px;margin-bottom:0;">📋 링크 복사 → 단체톡에 붙여넣기</button>';
+  $('hwCp').onclick=()=>{try{navigator.clipboard.writeText('📘 이번 주 문장뽀개기 숙제\n'+HWU[w]+'\n'+url);$('hwCp').textContent='복사 완료!';}catch(e){}};
+  hwListDraw();
+};
+async function hwListDraw(){
+  const box=$('hwList'); if(!box)return;
+  box.innerHTML='불러오는 중…';
+  const all=await fbGet('hwlink')||{};
+  const keys=Object.keys(all).sort((a,b)=>(((all[b]||{}).made)||0)-(((all[a]||{}).made)||0)).slice(0,8);
+  if(!keys.length){box.innerHTML='아직 만든 링크가 없습니다.';return;}
+  box.innerHTML='<b>최근 링크</b>';
+  for(const k of keys){
+    const L=all[k]||{}; const dead=Date.now()>Number(L.exp||0);
+    const done=await fbGet(`hwDone/${k}`);
+    const names=done?[...new Set(Object.values(done).map(x=>x&&x.name).filter(Boolean))]:[];
+    const row=el('div','');
+    row.style.cssText='display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--line-2);';
+    row.innerHTML='<span style="flex:1;font-weight:600;">'+(HWU[L.w]||('주차 '+L.w))
+      +'<br><span style="font-weight:600;color:'+(dead?'var(--no)':'var(--ink-3)')+';">'+(dead?'만료됨':('~'+new Date(Number(L.exp)).toLocaleDateString()))+' · 제출 '+names.length+'명'+(names.length?' : '+esc(names.join(', ')):'')+'</span></span>';
+    const del=el('button','mini q','끊기');
+    del.onclick=async()=>{await fbDel(`hwlink/${k}`);hwListDraw();};
+    row.appendChild(del); box.appendChild(row);
+  }
+}
+
 })();
 </script>
 </body>
