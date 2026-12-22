@@ -171,6 +171,16 @@ const testOn=(l,k)=>{
   const v=l&&l[TKMAP[k]];
   return !(v===''||v==null||v===false);
 };
+// 단어시험 통과 기준 — 틀린 개수가 총 문항의 10% 이하면 통과
+// (40문항이면 4개까지 통과, 5개부터 불통)
+const wordPass=v=>{
+  const s=String(v==null?'':v);
+  if(!s.includes('/'))return '';          // 총 문항을 모르면 판정하지 않습니다
+  const p=s.split('/'), tot=Number(p[1]);
+  if(!p[1]||isNaN(tot)||tot<=0)return '';
+  const w=(p[0]===''||p[0]==null||isNaN(Number(p[0])))?0:Number(p[0]);
+  return (w<=Math.floor(tot*0.1)) ? ' · 통과' : ' · 불통 (3번 쓰고 마무리)';
+};
 const smsTests=l=>{
   const r=[];
   if(testOn(l,'B'))r.push(`· 복테[복습테스트] : ${smsNum(l.bTest)}`);
@@ -179,7 +189,7 @@ const smsTests=l=>{
   if(testOn(l,'word')){
     const w=l.wordTest;
     const t=(w==='done'||w===true)?'완료':((w===''||w==null||w===false)?'미완료':smsNum(w));
-    r.push(`· 단어시험 : ${t}`);
+    r.push(`· 단어시험 : ${t}${wordPass(w)}`);
   }
   if(testOn(l,'wb')){
     const w=l.wbTest;
@@ -196,7 +206,10 @@ const smsTests=l=>{
   }
   if(testOn(l,'habang'))r.push(`· 하빵[내신범위 빈칸테스트] : ${dLab(l.habangTest)}`);
   if(testOn(l,'mb'))r.push(`· 문뽀(문장 구조 분석테스트) : ${dLab(l.mbTest)}`);
-  if(testOn(l,'mock'))r.push(`· 동형모의고사&문풀 : ${dLab(l.mockTest)}`);
+  if(testOn(l,'mock')){
+    const nm=String((l&&l.mockName)||'').trim();
+    r.push(`· 동형모의고사&문풀${nm?` [${nm}]`:''} : ${dLab(l.mockTest)}`);
+  }
   return r.join('\n');
 };
 // 과제 수행 상태 (구 boolean hw 호환)
@@ -1526,7 +1539,12 @@ async function aLessonView(){
       +'안녕하세요. 김기준영어학원입니다.\n'
       +dateStr+' '+name+' 학생 DAILY REPORT 전달드립니다.\n\n'
       +'<CLASS 공지>\n'+classNotice+'\n\n'
-      +(hwOn(lData)?('<과제 수행>\n'+hwBlock(lData,hwBody)+(scores?'\n\n':'\n'+HW_TAIL+'\n\n')):'')
+      +((()=>{   // 과제를 하나도 적지 않은 날은 <과제 수행> 칸을 아예 빼 둡니다.
+        if(!hwOn(lData))return '';
+        const t=hwBlock(lData,hwBody);
+        if(!String(t||'').trim())return '';
+        return '<과제 수행>\n'+t+(scores?'\n\n':'\n'+HW_TAIL+'\n\n');
+      })())
       +(scores?('<TEST>\n'+scores+'\n'+HW_TAIL+'\n\n'):'')
       +exBlock(lData)
       +'늘 세심하게 살피며 지도하겠습니다. 감사합니다.\n'
